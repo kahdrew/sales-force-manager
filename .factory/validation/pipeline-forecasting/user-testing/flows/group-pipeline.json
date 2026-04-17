@@ -1,0 +1,249 @@
+{
+  "groupId": "group-pipeline",
+  "testedAt": "2026-04-17T06:06:28Z",
+  "isolation": {
+    "milestone": "pipeline-forecasting",
+    "missionDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067",
+    "appUrl": "http://localhost:3100",
+    "authentication": "none",
+    "assertionIds": [
+      "VAL-PIPE-001",
+      "VAL-PIPE-002",
+      "VAL-PIPE-003",
+      "VAL-PIPE-004",
+      "VAL-PIPE-005",
+      "VAL-PIPE-006",
+      "VAL-PIPE-007",
+      "VAL-PIPE-008"
+    ]
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-PIPE-001",
+      "title": "Dashboard Loads with Key Metrics",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Navigate to /pipeline from sidebar",
+          "expected": "Six metric cards render: total pipeline value, weighted pipeline, coverage ratio, open deals, average deal size, win rate",
+          "observed": "Pipeline page shows error state: \"Error loading pipeline data\" and Retry button; metric cards are not rendered"
+        },
+        {
+          "action": "Click Retry",
+          "expected": "Dashboard recovers and metric cards render",
+          "observed": "Error state persists after retry"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/group-pipeline/VAL-PIPE-001-pipeline-page.png",
+          "pipeline-forecasting/group-pipeline/VAL-PIPE-001-retry-error-state.png"
+        ],
+        "consoleErrors": "none (pipeline-forecasting/group-pipeline/browser-errors.txt is empty)",
+        "network": "Browser captured GET /api/pipeline requests; curl GET /api/pipeline -> 500 Internal Server Error with body {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked by backend/API prerequisite failure: pipeline endpoint is returning 500 due MongoDB SRV DNS resolution error."
+    },
+    {
+      "id": "VAL-PIPE-002",
+      "title": "Total Pipeline Value and Weighted Pipeline Calculations",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Attempt to read pipeline metrics on /pipeline",
+          "expected": "Total and weighted pipeline values are visible for spot-check calculation",
+          "observed": "Metrics never render because page remains in error state"
+        },
+        {
+          "action": "Verify source data endpoints for manual calculation",
+          "expected": "Opportunity and pipeline data available for validation",
+          "observed": "GET /api/pipeline and GET /api/opportunities both return 500"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/group-pipeline/VAL-PIPE-002-calculation-blocked.png"
+        ],
+        "consoleErrors": "none (pipeline-forecasting/group-pipeline/browser-errors.txt is empty)",
+        "network": "curl GET /api/pipeline -> 500; curl GET /api/opportunities -> 500; both return MongoDB SRV DNS error payload"
+      },
+      "issues": "Blocked because required metric values and underlying opportunity dataset are unavailable due backend failure."
+    },
+    {
+      "id": "VAL-PIPE-003",
+      "title": "Pipeline Coverage, Open Deals, Average Deal Size, and Win Rate",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Inspect /pipeline for coverage/open deals/avg deal size/win rate cards",
+          "expected": "All four metrics render for manual verification",
+          "observed": "No metric cards rendered; page stays in error state"
+        },
+        {
+          "action": "Query API to validate metric prerequisites",
+          "expected": "Pipeline and opportunity data endpoints respond successfully",
+          "observed": "Both relevant APIs return 500 with database DNS resolution error"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/group-pipeline/VAL-PIPE-003-metrics-blocked.png"
+        ],
+        "consoleErrors": "none (pipeline-forecasting/group-pipeline/browser-errors.txt is empty)",
+        "network": "curl GET /api/pipeline -> 500; curl GET /api/opportunities -> 500"
+      },
+      "issues": "Blocked by API/database outage preventing visibility and validation of metric values."
+    },
+    {
+      "id": "VAL-PIPE-004",
+      "title": "Pipeline by Stage Bar Chart",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Inspect pipeline dashboard visualizations",
+          "expected": "Bar chart with stage labels and hover values is visible",
+          "observed": "Visualization area is replaced by pipeline data error state; no chart is rendered"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/group-pipeline/VAL-PIPE-004-bar-chart-blocked.png"
+        ],
+        "consoleErrors": "none (pipeline-forecasting/group-pipeline/browser-errors.txt is empty)",
+        "network": "Browser captured repeated GET /api/pipeline requests; curl confirms GET /api/pipeline -> 500"
+      },
+      "issues": "Blocked because chart data request fails before chart can render."
+    },
+    {
+      "id": "VAL-PIPE-005",
+      "title": "Stage Velocity and Stuck Deals",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Inspect stage velocity and stuck deals section on /pipeline",
+          "expected": "Average days in stage and stuck deal indicators are shown",
+          "observed": "Section is not rendered due pipeline data load failure"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/group-pipeline/VAL-PIPE-005-stage-velocity-blocked.png"
+        ],
+        "consoleErrors": "none (pipeline-forecasting/group-pipeline/browser-errors.txt is empty)",
+        "network": "curl GET /api/pipeline -> 500 Internal Server Error"
+      },
+      "issues": "Blocked by data-fetch failure from backend pipeline endpoint."
+    },
+    {
+      "id": "VAL-PIPE-006",
+      "title": "Pipeline Aging Analysis",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Inspect aging analysis visualization on /pipeline",
+          "expected": "Buckets 0–30, 31–60, 61–90, 90+ with counts/values are visible",
+          "observed": "Aging visualization does not render; only global pipeline error state is visible"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/group-pipeline/VAL-PIPE-006-aging-blocked.png"
+        ],
+        "consoleErrors": "none (pipeline-forecasting/group-pipeline/browser-errors.txt is empty)",
+        "network": "curl GET /api/pipeline -> 500 Internal Server Error with MongoDB SRV DNS failure body"
+      },
+      "issues": "Blocked because dashboard data dependency fails before aging breakdown can be computed/rendered."
+    },
+    {
+      "id": "VAL-PIPE-007",
+      "title": "Stage Conversion Funnel and Deal Size Distribution",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Inspect conversion funnel and deal size distribution charts on /pipeline",
+          "expected": "Both visualizations render with percentages/ranges from live data",
+          "observed": "Neither chart renders because page remains in data-load error state"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/group-pipeline/VAL-PIPE-007-funnel-distribution-blocked.png"
+        ],
+        "consoleErrors": "none (pipeline-forecasting/group-pipeline/browser-errors.txt is empty)",
+        "network": "Browser captured GET /api/pipeline fetch attempts; curl confirms endpoint returns 500"
+      },
+      "issues": "Blocked by backend pipeline data failure."
+    },
+    {
+      "id": "VAL-PIPE-008",
+      "title": "Dashboard Updates on Data Changes and Date Range Filtering",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Navigate to /opportunities and attempt to create a new opportunity",
+          "expected": "Opportunity can be created, then pipeline metrics update without manual refresh",
+          "observed": "Opportunities page itself shows Retry error state; create flow is not testable end-to-end against backend data"
+        },
+        {
+          "action": "Return to /pipeline and attempt reload/retry",
+          "expected": "Metrics recalculate and date range filters can be exercised",
+          "observed": "Pipeline remains in error state and date range recalculation cannot be validated"
+        },
+        {
+          "action": "Check API date-range behavior directly",
+          "expected": "GET /api/pipeline?startDate=...&endDate=... returns filtered metrics",
+          "observed": "Date-range API request returns 500 with same MongoDB SRV DNS error"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/group-pipeline/VAL-PIPE-008-opportunities-error.png",
+          "pipeline-forecasting/group-pipeline/VAL-PIPE-008-new-opportunity-form.png",
+          "pipeline-forecasting/group-pipeline/VAL-PIPE-008-create-opportunity-attempt.png",
+          "pipeline-forecasting/group-pipeline/VAL-PIPE-001-retry-error-state.png"
+        ],
+        "consoleErrors": "none (pipeline-forecasting/group-pipeline/browser-errors.txt is empty)",
+        "network": "curl GET /api/opportunities -> 500; curl GET /api/pipeline?startDate=2026-01-01&endDate=2026-03-31 -> 500"
+      },
+      "issues": "Blocked by backend/API prerequisite failure, so both data-change reactivity and date-range filtering cannot be validated."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser network capture listed request URLs but did not provide HTTP response status codes in standard output.",
+      "resolved": true,
+      "resolution": "Captured concrete endpoint status/body evidence with curl and saved headers/body files.",
+      "affectedAssertions": [
+        "VAL-PIPE-001",
+        "VAL-PIPE-002",
+        "VAL-PIPE-003",
+        "VAL-PIPE-004",
+        "VAL-PIPE-005",
+        "VAL-PIPE-006",
+        "VAL-PIPE-007",
+        "VAL-PIPE-008"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "description": "Backend data layer is unavailable: MongoDB SRV DNS resolution fails (`querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net`), causing all pipeline/opportunity API calls to return 500.",
+      "affectedAssertions": [
+        "VAL-PIPE-001",
+        "VAL-PIPE-002",
+        "VAL-PIPE-003",
+        "VAL-PIPE-004",
+        "VAL-PIPE-005",
+        "VAL-PIPE-006",
+        "VAL-PIPE-007",
+        "VAL-PIPE-008"
+      ],
+      "quickFixAttempted": "Retried via UI Retry button and re-requested endpoints with curl (`/api/pipeline`, `/api/pipeline?startDate=2026-01-01&endDate=2026-03-31`, `/api/opportunities`); all remained 500 with same error payload."
+    }
+  ],
+  "summary": "Tested 8 assertions: 0 passed, 0 failed, 8 blocked due backend API/database connectivity failure."
+}
