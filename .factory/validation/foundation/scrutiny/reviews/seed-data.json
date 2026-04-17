@@ -1,0 +1,39 @@
+{
+  "featureId": "seed-data",
+  "reviewedAt": "2026-04-17T02:14:48Z",
+  "commitId": "0500be0",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The feature adds a functional POST /api/seed endpoint and comprehensive seed dataset coverage, but there are blocking correctness/completeness gaps against expected behavior.",
+    "issues": [
+      {
+        "file": "src/lib/seed.ts",
+        "line": 674,
+        "severity": "blocking",
+        "description": "Seeded opportunities are inserted via `Opportunity.insertMany(opportunityDocs)` without explicitly setting `probability`. The only stage->probability logic is in `OpportunitySchema.pre('save')` (`src/lib/models/Opportunity.ts:259`), and that middleware does not run for `insertMany`, so seeded opportunities keep default probability (5) instead of stage-appropriate values (e.g., Closed Won=100, Closed Lost=0)."
+      },
+      {
+        "file": "src/app/accounts/page.tsx",
+        "line": 17,
+        "severity": "blocking",
+        "description": "Feature expected behavior states seeded data should appear when navigating Accounts/Contacts/Opportunities lists, but these pages are hardcoded empty states (`src/app/accounts/page.tsx:17`, `src/app/contacts/page.tsx:17`, `src/app/opportunities/page.tsx:17`) and do not fetch/display seeded records."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "Skill procedure requires TDD (write failing tests first), but transcript order shows implementation was created before the seed test file.",
+      "evidence": "Transcript skeleton shows `Create /src/lib/seed.ts` and `Create /src/app/api/seed/route.ts` occurred before `Create /src/__tests__/api/seed.test.ts`, while `.factory/skills/fullstack-worker/SKILL.md` Step 3 requires tests-first."
+    },
+    {
+      "area": "services",
+      "observation": "Documented seed command is not operationally aligned with implementation.",
+      "evidence": "`.factory/services.yaml:7` defines `seed: npx tsx src/lib/seed.ts`, but `src/lib/seed.ts` only exports `seedDatabase` and has no top-level invocation; executing that command installed transient `tsx` and exited without seeding."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Review failed due to two blocking issues: seeded opportunities get incorrect probability values because insertMany bypasses stage-based save middleware, and seeded data is not surfaced in Accounts/Contacts/Opportunities list pages despite expected behavior requiring that visibility."
+}

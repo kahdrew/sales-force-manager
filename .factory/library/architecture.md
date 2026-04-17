@@ -8,7 +8,7 @@ Sales Force Manager is a full-stack Next.js 16 application with MongoDB Atlas ba
 
 - **Frontend**: Next.js 16 App Router, React 19, TypeScript 5, Tailwind CSS 4
 - **Backend**: Next.js API Routes (Route Handlers in `src/app/api/`)
-- **Database**: MongoDB Atlas via Mongoose 8
+- **Database**: MongoDB Atlas via Mongoose 9
 - **UI Components**: shadcn/ui (Radix primitives + Tailwind)
 - **Charts**: Recharts
 - **Testing**: Vitest + React Testing Library + mongodb-memory-server

@@ -1,0 +1,28 @@
+{
+  "featureId": "app-shell-and-navigation",
+  "reviewedAt": "2026-04-17T02:11:34Z",
+  "commitId": "a3ade3b",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Implementation covers the requested app shell feature: root layout integrates sidebar + content, all 11 route placeholders exist, active-link logic is segment-safe, loading and 404 states are present, and the dark-sidebar/light-content theme is consistently applied. I found one UX-level gap in how collapse affects content width, but it is non-blocking for the stated feature requirements.",
+    "issues": [
+      {
+        "file": "src/app/layout.tsx",
+        "line": 33,
+        "severity": "non_blocking",
+        "description": "The main content uses a fixed `lg:pl-64` offset even when the sidebar is collapsed to `w-16`, so collapsing the sidebar does not reclaim horizontal space for content. This makes collapse primarily cosmetic instead of layout-adaptive."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The fullstack-worker skill requires TDD order (write failing tests first), but this run implemented UI files before creating tests. This suggests either procedure drift or a mismatch between prescribed and practiced workflow.",
+      "evidence": "Transcript skeleton for session 9f61dc89-66de-4a3c-bcf4-4c1c9f12135d shows Create/Edit calls for `src/components/layout/Sidebar.tsx`, `src/app/layout.tsx`, and route pages before the later step labeled \"Now let me write the tests\" where test files were created."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed commit a3ade3b for feature app-shell-and-navigation. Feature scope is substantially complete and acceptable (pass), with one non-blocking UX issue in collapse/layout coupling and one skill-procedure observation for shared-state triage."
+}
