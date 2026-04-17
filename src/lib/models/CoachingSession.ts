@@ -42,8 +42,8 @@ const CoachingSessionSchema = new Schema<CoachingSessionDocument>(
       ref: 'Opportunity',
     },
     gapsIdentified: {
-      type: [String],
-      default: [],
+      meddpicc: { type: [String], default: [] },
+      messaging: { type: [String], default: [] },
     },
     coachingActions: {
       type: [CoachingActionSchema],

@@ -424,14 +424,19 @@ export interface ICoachingAction {
   followUpDate: Date;
 }
 
+export interface IGapsIdentified {
+  meddpicc: string[];
+  messaging: string[];
+}
+
 export interface ICoachingSession {
   _id?: Types.ObjectId;
   repName: string;
   managerName: string;
   date: Date;
   type: CoachingSessionType;
-  opportunityId: Types.ObjectId;
-  gapsIdentified: string[];
+  opportunityId?: Types.ObjectId;
+  gapsIdentified: IGapsIdentified;
   coachingActions: ICoachingAction[];
   meddpiccScore: number;
   cotmAlignmentScore: number;

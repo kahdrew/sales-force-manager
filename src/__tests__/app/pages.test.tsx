@@ -9,7 +9,7 @@ import PipelinePage from "@/app/pipeline/page";
 import ForecastingPage from "@/app/forecasting/page";
 // InspectionsPage is now a client component with useRouter/fetch - tested via API tests in inspections.test.ts
 // ValueCardsPage is now a client component with useRouter/fetch - tested via API tests in value-cards.test.ts
-import CoachingPage from "@/app/coaching/page";
+// CoachingPage is now a client component with useRouter/fetch - tested via API tests in coaching.test.ts
 // WinLossPage is now a client component with useRouter/fetch - tested via API tests in win-loss.test.ts
 import DashboardPage from "@/app/page";
 import NotFound from "@/app/not-found";
@@ -79,19 +79,8 @@ describe("Forecasting Page", () => {
 // Value Cards Page tests removed - now a client component with useRouter/fetch
 // Tested via API tests in value-cards.test.ts
 
-describe("Coaching Page", () => {
-  it("renders Coaching heading", () => {
-    render(<CoachingPage />);
-    expect(
-      screen.getByRole("heading", { name: "Coaching" })
-    ).toBeInTheDocument();
-  });
-
-  it("renders empty state", () => {
-    render(<CoachingPage />);
-    expect(screen.getByText("No coaching sessions yet")).toBeInTheDocument();
-  });
-});
+// Coaching Page tests removed - now a client component with useRouter/fetch
+// Tested via API tests in coaching.test.ts
 
 // Win/Loss Page tests removed - now a client component with useRouter/fetch
 // Tested via API tests in win-loss.test.ts
