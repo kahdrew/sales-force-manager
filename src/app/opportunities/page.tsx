@@ -30,6 +30,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import OpportunityFormDialog from "@/components/opportunities/OpportunityFormDialog";
 import KanbanBoard from "@/components/opportunities/KanbanBoard";
+import ActivityIndicator from "@/components/ActivityIndicator";
 import { getStageBadgeClass, getForecastBadgeClass } from "@/components/opportunities/stage-utils";
 import { formatCurrency } from "@/lib/utils";
 import { STAGES, FORECAST_CATEGORIES } from "@/types";
@@ -497,6 +498,7 @@ export default function OpportunitiesPage() {
                         </button>
                       </TableHead>
                       <TableHead>Forecast</TableHead>
+                      <TableHead>Activity</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -544,6 +546,9 @@ export default function OpportunitiesPage() {
                           >
                             {opp.forecastCategory}
                           </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <ActivityIndicator opportunityId={opp._id} />
                         </TableCell>
                       </TableRow>
                     ))}

@@ -367,6 +367,7 @@ export interface IActivity {
   description: string;
   contactId: Types.ObjectId;
   opportunityId: Types.ObjectId;
+  accountId: Types.ObjectId;
   date: Date;
   createdAt?: Date;
   updatedAt?: Date;

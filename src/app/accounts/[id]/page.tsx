@@ -35,6 +35,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import AccountFormDialog from "@/components/accounts/AccountFormDialog";
 import DeleteAccountDialog from "@/components/accounts/DeleteAccountDialog";
+import ActivityTimeline from "@/components/ActivityTimeline";
 import { formatCurrency, formatNumber } from "@/lib/utils";
 import type { IAccount, IContact, IOpportunity } from "@/types";
 
@@ -642,6 +643,12 @@ export default function AccountDetailPage() {
           {/* Meetings */}
           <AccountMeetingsCard
             opportunityIds={opportunities.map((o) => o._id)}
+          />
+
+          {/* Activity Timeline */}
+          <ActivityTimeline
+            accountId={account._id}
+            title="Activity Timeline"
           />
         </div>
       </div>

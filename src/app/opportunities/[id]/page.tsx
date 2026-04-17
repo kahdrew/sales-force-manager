@@ -32,6 +32,7 @@ import DeleteOpportunityDialog from "@/components/opportunities/DeleteOpportunit
 import LossReasonDialog from "@/components/opportunities/LossReasonDialog";
 import MeddpiccTab from "@/components/opportunities/MeddpiccTab";
 import CotmTab from "@/components/opportunities/CotmTab";
+import ActivityTimeline from "@/components/ActivityTimeline";
 import {
   getStageBadgeClass,
   getForecastBadgeClass,
@@ -913,7 +914,13 @@ export default function OpportunityDetailPage() {
         </TabsContent>
 
         <TabsContent value="activities" className="overflow-y-auto">
-          <OpportunityMeetingsSection opportunityId={opportunity._id} />
+          <div className="space-y-6">
+            <ActivityTimeline
+              opportunityId={opportunity._id}
+              title="Activity Timeline"
+            />
+            <OpportunityMeetingsSection opportunityId={opportunity._id} />
+          </div>
         </TabsContent>
 
         <TabsContent value="action-plan" className="overflow-y-auto">

@@ -27,6 +27,10 @@ const ActivitySchema = new Schema<ActivityDocument>(
       type: Schema.Types.ObjectId,
       ref: 'Opportunity',
     },
+    accountId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Account',
+    },
     date: {
       type: Date,
       default: Date.now,

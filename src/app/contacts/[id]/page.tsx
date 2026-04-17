@@ -14,7 +14,6 @@ import {
   Briefcase,
   Shield,
   UserCheck,
-  Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +26,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import ContactFormDialog from "@/components/contacts/ContactFormDialog";
 import DeleteContactDialog from "@/components/contacts/DeleteContactDialog";
+import ActivityTimeline from "@/components/ActivityTimeline";
 import type { IContact } from "@/types";
 
 type ContactWithAccount = Omit<IContact, "_id" | "accountId"> & {
@@ -331,26 +331,10 @@ export default function ContactDetailPage() {
         {/* Sidebar */}
         <div className="space-y-6">
           {/* Activity Timeline */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">
-                <Clock className="mr-2 inline h-5 w-5" />
-                Activity Timeline
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="py-6 text-center">
-                <Clock className="mx-auto h-8 w-8 text-zinc-300" />
-                <p className="mt-2 text-sm text-zinc-500">
-                  No activities yet
-                </p>
-                <p className="mt-1 text-xs text-zinc-400">
-                  Activities will appear here as you interact with this
-                  contact.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          <ActivityTimeline
+            contactId={contact._id}
+            title="Activity Timeline"
+          />
         </div>
       </div>
 

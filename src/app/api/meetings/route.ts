@@ -2,6 +2,7 @@ import { type NextRequest } from 'next/server';
 import mongoose from 'mongoose';
 import connectDB from '@/lib/db';
 import Meeting from '@/lib/models/Meeting';
+import Activity from '@/lib/models/Activity';
 import { MEETING_TYPES } from '@/types';
 
 interface MeetingFilter {
@@ -118,6 +119,37 @@ export async function POST(request: NextRequest) {
     }
 
     const meeting = await Meeting.create(body);
+
+    // Auto-create a 'Meeting' type activity when a meeting is logged
+    try {
+      const activityData: Record<string, unknown> = {
+        type: 'Meeting',
+        description: `Meeting: ${body.title} (${body.type})`,
+        date: body.dateTime ? new Date(body.dateTime) : new Date(),
+      };
+
+      if (meeting.opportunityId) {
+        activityData.opportunityId = meeting.opportunityId;
+
+        // Look up the opportunity to get the accountId
+        const Opportunity = mongoose.models.Opportunity;
+        if (Opportunity) {
+          const opp = await Opportunity.findById(meeting.opportunityId).select('accountId').lean();
+          if (opp && (opp as { accountId?: mongoose.Types.ObjectId }).accountId) {
+            activityData.accountId = (opp as { accountId: mongoose.Types.ObjectId }).accountId;
+          }
+        }
+      }
+
+      if (meeting.attendees && meeting.attendees.length > 0) {
+        activityData.contactId = meeting.attendees[0];
+      }
+
+      await Activity.create(activityData);
+    } catch (activityError) {
+      // Log but don't fail the meeting creation
+      console.error('Failed to auto-create activity for meeting:', activityError);
+    }
 
     return Response.json(meeting.toJSON(), { status: 201 });
   } catch (error) {

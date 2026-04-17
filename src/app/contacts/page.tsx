@@ -25,6 +25,7 @@ import {
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import ContactFormDialog from "@/components/contacts/ContactFormDialog";
+import ActivityIndicator from "@/components/ActivityIndicator";
 import { ENGAGEMENT_LEVELS, RELATIONSHIP_STRENGTHS } from "@/types";
 import type { IContact } from "@/types";
 
@@ -383,6 +384,7 @@ export default function ContactsPage() {
                   <TableHead>Role</TableHead>
                   <TableHead>Engagement</TableHead>
                   <TableHead>Strength</TableHead>
+                  <TableHead>Activity</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -431,6 +433,9 @@ export default function ContactsPage() {
                       {getRelationshipIndicator(
                         contact.relationshipStrength
                       )}
+                    </TableCell>
+                    <TableCell>
+                      <ActivityIndicator contactId={contact._id} />
                     </TableCell>
                   </TableRow>
                 ))}
