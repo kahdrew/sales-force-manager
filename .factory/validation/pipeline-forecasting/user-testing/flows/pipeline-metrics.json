@@ -1,0 +1,239 @@
+{
+  "groupId": "pipeline-metrics",
+  "testedAt": "2026-04-17T07:33:34Z",
+  "isolation": {
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067",
+    "dataSetup": "POST /api/seed previously completed successfully in this run (8 accounts, 18 contacts, 10 opportunities, 5 meetings, 8 activities).",
+    "browserSession": "pipeline-metrics"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-PIPE-001",
+      "title": "Dashboard Loads with Key Metrics",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Navigate to /pipeline",
+          "expected": "Pipeline dashboard renders",
+          "observed": "Pipeline page loaded with heading and dashboard cards."
+        },
+        {
+          "action": "Inspect metric cards",
+          "expected": "Six cards visible: total pipeline, weighted pipeline, coverage ratio, open deals, average deal size, win rate",
+          "observed": "All six metric cards displayed with numeric values."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/pipeline-metrics/VAL-PIPE-001-dashboard-metrics.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "GET /api/pipeline -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PIPE-002",
+      "title": "Total Pipeline Value and Weighted Pipeline Calculations",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Read Total Pipeline Value and Weighted Pipeline cards",
+          "expected": "Values correspond to open-opportunity sums and weighted sums",
+          "observed": "Displayed $6,495,000 total pipeline and $3,359,750 weighted pipeline (initial baseline)."
+        },
+        {
+          "action": "Spot-check with opportunities data",
+          "expected": "Total = sum(open amounts); Weighted = sum(amount × probability), and weighted <= total",
+          "observed": "Calculated from /api/opportunities: total $6,495,000; weighted $3,359,750; weighted <= total confirmed."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/pipeline-metrics/VAL-PIPE-002-pipeline-metric-values.png",
+          "pipeline-forecasting/pipeline-metrics/VAL-PIPE-003-opportunities-metrics-source.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "GET /api/opportunities -> 200; GET /api/pipeline -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PIPE-003",
+      "title": "Pipeline Coverage, Open Deals, Average Deal Size, and Win Rate",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Read secondary metrics cards",
+          "expected": "Coverage, open deals, average deal size, and win rate are visible",
+          "observed": "Cards showed 1.30x coverage, 8 open deals, $811,875 average deal size, 50% win rate (baseline)."
+        },
+        {
+          "action": "Manually verify formulas against data",
+          "expected": "Coverage=total/quota, Avg=total/open deals, Win rate=won/(won+lost)",
+          "observed": "Coverage 6,495,000/5,000,000=1.30x; Avg 6,495,000/8=811,875; Win rate 1/(1+1)=50%."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/pipeline-metrics/VAL-PIPE-003-secondary-metrics-values.png",
+          "pipeline-forecasting/pipeline-metrics/VAL-PIPE-003-opportunities-metrics-source.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "GET /api/pipeline -> 200; GET /api/opportunities -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PIPE-004",
+      "title": "Pipeline by Stage Bar Chart",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Locate Pipeline by Stage chart",
+          "expected": "Bar chart shows stage labels and data bars",
+          "observed": "Chart rendered with stage labels (Prospect through Closed Won)."
+        },
+        {
+          "action": "Hover over bar",
+          "expected": "Tooltip shows exact count/value",
+          "observed": "Tooltip displayed for Technical Validation with Count: 1 and Value: $2,000,000."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/pipeline-metrics/VAL-PIPE-004-stage-chart-hover.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "GET /api/pipeline -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PIPE-005",
+      "title": "Stage Velocity and Stuck Deals",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Inspect Stage Velocity section",
+          "expected": "Average days in stage shown per stage",
+          "observed": "Stage Velocity rendered for Prospect, Discovery, Scoping, Technical Validation, Business Case, Negotiation."
+        },
+        {
+          "action": "Verify stuck-deal indicator data",
+          "expected": "Stuck deals (>30 days) represented",
+          "observed": "Current dataset showed no stuck deals; API stageVelocity reported stuckDeals: 0 for all stages."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/pipeline-metrics/VAL-PIPE-005-stage-velocity.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "GET /api/pipeline -> 200 (stageVelocity includes stuckDeals fields)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PIPE-006",
+      "title": "Pipeline Aging Analysis",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Inspect Pipeline Aging section",
+          "expected": "Buckets 0–30, 31–60, 61–90, 90+ with counts/values",
+          "observed": "All four buckets displayed with counts/values; baseline showed 8 deals in 0–30 and 0 in other buckets."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/pipeline-metrics/VAL-PIPE-006-pipeline-aging.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "GET /api/pipeline -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PIPE-007",
+      "title": "Stage Conversion Funnel and Deal Size Distribution",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Inspect Stage Conversion Funnel",
+          "expected": "Funnel with stage-to-stage conversion percentages",
+          "observed": "Funnel rendered and displayed conversion percentages (e.g., Prospect→Discovery 88.9% baseline)."
+        },
+        {
+          "action": "Inspect Deal Size Distribution",
+          "expected": "Distribution across defined deal-size ranges",
+          "observed": "Distribution rendered with labeled ranges ($0-$50K to $1M+) and corresponding counts/values."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/pipeline-metrics/VAL-PIPE-007-funnel-and-deal-size-distribution.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "GET /api/pipeline -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-PIPE-008",
+      "title": "Dashboard Updates on Data Changes and Date Range Filtering",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Capture baseline dashboard metrics",
+          "expected": "Initial values available for comparison",
+          "observed": "Baseline: total $6,495,000; weighted $3,359,750; open deals 8."
+        },
+        {
+          "action": "Create new opportunity via /opportunities",
+          "expected": "New open deal is persisted and reflected on dashboard without manual page refresh command",
+          "observed": "Created 'VAL PIPE 008 Live Update Deal' ($100,000, Prospect). Returning to /pipeline showed updated values: total $6,595,000; weighted $3,364,750; open deals 9."
+        },
+        {
+          "action": "Apply Start Date and End Date filters",
+          "expected": "All dashboard metrics recalculate for selected range",
+          "observed": "With 2026-06-01 to 2026-06-30, all metrics recalculated to zero and charts/funnel updated to no-data state."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/pipeline-metrics/VAL-PIPE-008-before-change.png",
+          "pipeline-forecasting/pipeline-metrics/VAL-PIPE-008-after-data-change.png",
+          "pipeline-forecasting/pipeline-metrics/VAL-PIPE-008-date-range-filtered.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "GET /api/opportunities -> 200 (new record visible); GET /api/pipeline -> 200 (post-create metrics changed); GET /api/pipeline?startDate=2026-06-01&endDate=2026-06-30 -> 200 (filtered metrics all zero)"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser network request capture returned no requests in this run.",
+      "resolved": true,
+      "resolution": "Captured endpoint status/payload evidence with curl for /api/pipeline and /api/opportunities, including date-filtered query.",
+      "affectedAssertions": [
+        "VAL-PIPE-001",
+        "VAL-PIPE-002",
+        "VAL-PIPE-003",
+        "VAL-PIPE-004",
+        "VAL-PIPE-005",
+        "VAL-PIPE-006",
+        "VAL-PIPE-007",
+        "VAL-PIPE-008"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 8 assertions for pipeline dashboard metrics in one isolated browser session: 8 passed, 0 failed, 0 blocked."
+}

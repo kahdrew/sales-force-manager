@@ -1,0 +1,195 @@
+{
+  "groupId": "forecast-view",
+  "testedAt": "2026-04-17T07:39:55Z",
+  "isolation": {
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067",
+    "dataSetup": "POST /api/seed previously completed successfully in this run (8 accounts, 18 contacts, 10 opportunities, 5 meetings, 8 activities).",
+    "browserSession": "forecast-view"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl",
+    "python3"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-FCST-001",
+      "title": "Forecast View Page Loads with Category Groupings",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Navigate to /forecasting",
+          "expected": "Forecasting page renders with grouped forecast categories",
+          "observed": "Page loaded successfully with sections for Commit, Best Case, Pipeline, Upside, and Omitted."
+        },
+        {
+          "action": "Inspect grouped sections",
+          "expected": "Each forecast category is displayed as a section header",
+          "observed": "All five category headers were present in the forecast table."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/forecast-view/VAL-FCST-001-forecast-page-initial.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "GET /api/forecasts?quarter=Q2&year=2026 (fetch observed in agent-browser network requests); curl GET /api/forecasts -> 200"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-FCST-002",
+      "title": "Category Totals Displayed and Accurate",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Read Q2 2026 subtotals and grand total from forecast UI",
+          "expected": "Subtotals per category and grand total are displayed",
+          "observed": "UI showed Commit $1,565,000; Best Case $1,270,000; Pipeline $320,000; Upside $0; Omitted $25,000; Grand Total $3,180,000."
+        },
+        {
+          "action": "Spot-check totals against opportunities data",
+          "expected": "Category subtotals sum to grand total",
+          "observed": "Computed from /api/opportunities for Q2 2026 exactly matched UI totals; subtotal sum = $3,180,000."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/forecast-view/VAL-FCST-001-forecast-page-initial.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "curl GET /api/opportunities -> 200",
+        "artifacts": [
+          "pipeline-forecasting/forecast-view/VAL-FCST-002-q2-total-spotcheck.txt"
+        ]
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-FCST-003",
+      "title": "Period Selection — Quarterly",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Compare Q2 2026 and Q3 2026 views using Period selector",
+          "expected": "Changing quarter updates visible opportunities and totals",
+          "observed": "Q2 showed Grand Total $3,180,000; switching to Q3 updated to Grand Total $3,405,000 with a different opportunity set and category distribution."
+        },
+        {
+          "action": "Switch back to Q2",
+          "expected": "Q2-specific rows/totals return",
+          "observed": "Q2 rows/totals were restored after selecting Q2 2026 again."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/forecast-view/VAL-FCST-003-q2-2026.png",
+          "pipeline-forecasting/forecast-view/VAL-FCST-003-q3-2026.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "GET /api/forecasts?quarter=Q3&year=2026 and GET /api/forecasts?quarter=Q2&year=2026 (fetch observed in agent-browser network requests)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-FCST-004",
+      "title": "Change Forecast Category from Forecast View",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Inline-change Precision Mfg IoT Integration from Pipeline to Commit",
+          "expected": "Opportunity moves groups and totals recalculate",
+          "observed": "Opportunity moved to Commit; Commit subtotal changed $1,565,000 -> $1,885,000 and Pipeline subtotal changed $320,000 -> $0 while grand total remained $3,180,000."
+        },
+        {
+          "action": "Verify closed-stage auto-categories",
+          "expected": "Closed Won maps to Commit; Closed Lost maps to Omitted and excluded from active pipeline categories",
+          "observed": "CloudBridge DevOps Platform (Closed Won) appeared in Commit; Apex Retail POS Integration (Closed Lost) appeared in Omitted. API verification confirmed these category assignments."
+        },
+        {
+          "action": "Revert test mutation",
+          "expected": "Dataset can be restored after evidence capture",
+          "observed": "Changed Precision Mfg IoT Integration back to Pipeline after capturing evidence."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/forecast-view/VAL-FCST-004-before-category-change.png",
+          "pipeline-forecasting/forecast-view/VAL-FCST-004-after-pipeline-to-commit.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "PUT /api/opportunities/69e1e14212f4ca34ba5e5e1f (fetch observed in agent-browser network requests); curl GET /api/opportunities/69e1e14212f4ca34ba5e5e1f -> 200",
+        "artifacts": [
+          "pipeline-forecasting/forecast-view/VAL-FCST-004-api-verification.txt"
+        ]
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-FCST-005",
+      "title": "Forecast Table Shows Key Fields and Supports Sorting",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Inspect table row structure",
+          "expected": "Rows show name, account, amount, close date, stage, and forecast category",
+          "observed": "Rows included all required fields in each category section."
+        },
+        {
+          "action": "Use Sort by amount in Commit section",
+          "expected": "Amount sort supports ascending/descending ordering",
+          "observed": "Default order was descending ($1,500,000 > $320,000 > $65,000); after sort click, order became ascending ($65,000 < $320,000 < $1,500,000)."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/forecast-view/VAL-FCST-005-before-sort.png",
+          "pipeline-forecasting/forecast-view/VAL-FCST-005-after-sort.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "GET /api/forecasts?quarter=Q2&year=2026 (fetch observed in agent-browser network requests)"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-FCST-006",
+      "title": "Forecast Empty States",
+      "status": "pass",
+      "steps": [
+        {
+          "action": "Check empty categories in populated quarter",
+          "expected": "Category with no opportunities shows empty state or $0",
+          "observed": "In Q2 after category-change step, Pipeline and Upside showed 0 deals, $0 totals, and 'No opportunities in this category'."
+        },
+        {
+          "action": "Switch to quarter with no matching opportunities",
+          "expected": "Overall empty forecast state is shown",
+          "observed": "Q1 2027 showed Grand Total $0 and overall message: 'No opportunities in this period'."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/forecast-view/VAL-FCST-004-after-pipeline-to-commit.png",
+          "pipeline-forecasting/forecast-view/VAL-FCST-006-q1-2027-empty-overall.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "GET /api/forecasts?quarter=Q1&year=2027 (fetch observed in agent-browser network requests)"
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "A direct CSS-selector period change command timed out once while the control was interactable by accessibility ref.",
+      "resolved": true,
+      "resolution": "Re-ran snapshot and used stable ref-based interaction (`select @e14`) for period changes.",
+      "affectedAssertions": [
+        "VAL-FCST-003",
+        "VAL-FCST-006"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 6 forecasting assertions in one isolated browser session: 6 passed, 0 failed, 0 blocked."
+}

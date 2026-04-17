@@ -58,3 +58,4 @@ Testing surface, required testing skills/tools, and resource cost classification
 - Observed impact: `POST /api/seed` returns 500 (`querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net`), so assertions requiring seeded persisted data may be blocked until a working MongoDB URI is available.
 - Pipeline/Forecasting validation also confirmed `GET /api/pipeline`, `GET /api/forecasts`, and `GET /api/opportunities` return the same 500 DNS error while the placeholder URI is in use.
 - For dashboard/forecast assertions, capture API status evidence via `curl` in addition to browser tooling because some `agent-browser` runs omit response status details from captured network artifacts.
+- Practical fallback for user-testing in this environment: run the dev server with a runtime `MONGODB_URI` from `mongodb-memory-server` (without editing app code), then seed and validate flows against that instance.
