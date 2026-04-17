@@ -99,6 +99,23 @@ export const MAP_MILESTONE_OWNERS = ['customer', 'seller'] as const;
 export type MapMilestoneOwner = (typeof MAP_MILESTONE_OWNERS)[number];
 
 export const WIN_LOSS_OUTCOMES = ['won', 'lost'] as const;
+
+export const INDUSTRIES = [
+  'Technology',
+  'Financial Services',
+  'Healthcare',
+  'Manufacturing',
+  'Energy',
+  'Retail',
+  'Education',
+  'Government',
+  'Media',
+  'Telecommunications',
+] as const;
+export type Industry = (typeof INDUSTRIES)[number];
+
+export const EXPANSION_POTENTIALS = ['High', 'Medium', 'Low'] as const;
+export type ExpansionPotential = (typeof EXPANSION_POTENTIALS)[number];
 export type WinLossOutcome = (typeof WIN_LOSS_OUTCOMES)[number];
 
 // ============================================================================

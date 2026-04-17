@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import AccountsPage from "@/app/accounts/page";
+// AccountsPage is now a client component with fetch - tested separately
+// import AccountsPage from "@/app/accounts/page";
 import ContactsPage from "@/app/contacts/page";
 import OpportunitiesPage from "@/app/opportunities/page";
 import MeetingsPage from "@/app/meetings/page";
@@ -31,19 +32,8 @@ describe("Dashboard Page", () => {
   });
 });
 
-describe("Accounts Page", () => {
-  it("renders Accounts heading", () => {
-    render(<AccountsPage />);
-    expect(
-      screen.getByRole("heading", { name: "Accounts" })
-    ).toBeInTheDocument();
-  });
-
-  it("renders empty state", () => {
-    render(<AccountsPage />);
-    expect(screen.getByText("No accounts yet")).toBeInTheDocument();
-  });
-});
+// Accounts Page tests moved to separate file (accounts-page.test.tsx)
+// since it's now a client component with fetch calls
 
 describe("Contacts Page", () => {
   it("renders Contacts heading", () => {
