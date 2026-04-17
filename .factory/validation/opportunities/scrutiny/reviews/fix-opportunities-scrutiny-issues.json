@@ -1,0 +1,26 @@
+{
+  "featureId": "fix-opportunities-scrutiny-issues",
+  "reviewedAt": "2026-04-17T04:55:01Z",
+  "commitId": "423a87f9b892ece66c460e70b62373cef2b6ea1d",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Reviewed prior failed feature diffs (03b44ee, 720e8d2, 4f5300c) and fix diff (423a87f). All previously blocking opportunity issues are addressed: stage is stripped from generic PUT updates, skipExitCriteria bypass was removed, POST now requires stage, stage sorting uses canonical pipeline order via aggregation stageOrder, and tab panels remain mounted with CSS hiding so state is preserved across tab switches.",
+    "issues": []
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The fullstack-worker skill procedure appears to drift from actual execution and self-reporting: skill requires tests-first and manual curl/UI verification, but transcript shows implementation edits before new tests and handoff lists only vitest/tsc/lint while reporting `followedProcedure: true`.",
+      "evidence": ".factory/skills/fullstack-worker/SKILL.md (Work Procedure steps 3 and 7) vs mission transcript entry in /Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067/worker-transcripts.jsonl for session 683afe01-b863-472d-b0fc-5baf2417db94 (multiple Edit actions before added tests; no curl/manual checks in handoff verification)."
+    },
+    {
+      "area": "conventions",
+      "observation": "A critical opportunity invariant is still not explicit in shared conventions/library: stage mutations must only occur through `/api/opportunities/:id/stage` (not generic PUT). This invariant regressed across multiple opportunity features before this fix.",
+      "evidence": "Prior blocking findings in .factory/validation/opportunities/scrutiny/reviews/opportunity-crud-api.json and .factory/validation/opportunities/scrutiny/reviews/opportunity-list-detail-stages.json, and corrective guard added in commit 423a87f at src/app/api/opportunities/[id]/route.ts (stage stripped from PUT body)."
+    }
+  ],
+  "addressesFailureFrom": ".factory/validation/opportunities/scrutiny/reviews/opportunity-crud-api.json; .factory/validation/opportunities/scrutiny/reviews/opportunity-list-detail-stages.json; .factory/validation/opportunities/scrutiny/reviews/opportunity-kanban-and-polish.json",
+  "summary": "PASS: The fix commit adequately resolves all previously blocking scrutiny issues across opportunity-crud-api, opportunity-list-detail-stages, and opportunity-kanban-and-polish; no remaining blocking defects found in the reviewed scope."
+}
