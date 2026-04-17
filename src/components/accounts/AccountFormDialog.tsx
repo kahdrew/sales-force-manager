@@ -271,8 +271,8 @@ function AccountFormContent({
 
           <Input
             label="Employee Count"
-            type="number"
-            min={0}
+            type="text"
+            inputMode="numeric"
             value={formData.employeeCount}
             onChange={(e) =>
               setFormData((prev) => ({
@@ -282,18 +282,20 @@ function AccountFormContent({
             }
             error={errors.employeeCount}
             placeholder="0"
+            data-testid="employee-count-input"
           />
 
           <Input
             label="ARR ($)"
-            type="number"
-            min={0}
+            type="text"
+            inputMode="numeric"
             value={formData.arr}
             onChange={(e) =>
               setFormData((prev) => ({ ...prev, arr: e.target.value }))
             }
             error={errors.arr}
             placeholder="0"
+            data-testid="arr-input"
           />
 
           <Input
