@@ -85,6 +85,12 @@ src/
 - **Error Handling**: API routes return consistent `{ error: string }` responses with appropriate HTTP status codes
 - **Loading States**: Use Next.js `loading.tsx` files and Suspense boundaries
 
+## Next.js 16 Route Handler Gotcha
+
+- In this codebase on Next.js 16, dynamic route-handler `params` are Promise-based in handler signatures.
+- Pattern: `export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) { const { id } = await params }`.
+- If not awaited, handlers may fail typechecking and runtime assumptions around `params`.
+
 ## Database Design Principles
 
 - All models have `timestamps: true` (createdAt, updatedAt)

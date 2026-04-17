@@ -1,0 +1,33 @@
+{
+  "featureId": "contact-pages",
+  "reviewedAt": "2026-04-17T03:18:16Z",
+  "commitId": "64db87f",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The Contact UI implementation covers most requested behavior (list/detail/form/delete UX, badges, search/filters, pagination, account-detail contact linkage), but there is a blocking correctness gap for account-column sorting: the backend sorts by account ObjectId instead of displayed account name, so \"Sort by account\" does not reliably produce account-name ascending/descending order.",
+    "issues": [
+      {
+        "file": "src/app/api/contacts/route.ts",
+        "line": 53,
+        "severity": "blocking",
+        "description": "Account sorting maps `sortBy=account` to Mongo field `accountId` (`sortBy === 'account' ? 'accountId' : sortBy`). This sorts by ObjectId creation order, not account name shown in the UI, so VAL-CONT-011/feature expectation ('sort by account column') is not actually met."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The fullstack-worker skill mandates test-first (TDD), but the worker transcript shows implementation files created/edited before tests were added; handoff still reports `skillFeedback.followedProcedure: true`.",
+      "evidence": "Transcript skeleton shows Create/Edit of `src/components/contacts/ContactFormDialog.tsx`, `src/components/contacts/DeleteContactDialog.tsx`, `src/app/contacts/page.tsx`, and `src/app/contacts/[id]/page.tsx` before creating `src/__tests__/app/contacts-page.test.tsx`."
+    },
+    {
+      "area": "skills",
+      "observation": "The fullstack-worker skill includes a manual verification step (curl/UI checks), but transcript evidence only shows automated vitest/tsc/lint runs; no manual curl/UI validation actions were recorded.",
+      "evidence": "Transcript skeleton contains repeated `npx vitest run`, `npx tsc --noEmit`, and `npm run lint` commands, but no `curl` checks against new contact UI/API flows and no browser/manual validation steps."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed `contact-pages` (commit `64db87f`) using features metadata, handoff, transcript skeleton, skill definition, and code diff. Result is FAIL due to a blocking sort correctness bug: account-column sorting is wired to `accountId` rather than account name. Shared-state observations note procedure mismatches between fullstack-worker skill requirements (TDD + manual verification) and the recorded worker execution."
+}

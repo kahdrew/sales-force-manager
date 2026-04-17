@@ -38,3 +38,10 @@ Environment variables, external dependencies, and setup notes.
 - Node.js v20.20.2 on macOS
 - npm 10.8.2 (no pnpm/yarn/bun)
 - Next.js 16.2.4 with Turbopack
+
+## Testing Caveat: `src/lib/db.ts` Import Behavior
+
+- `src/lib/db.ts` validates `MONGODB_URI` at module load time and throws when missing.
+- Route-handler unit tests that import files depending on `@/lib/db` must either:
+  - set `process.env.MONGODB_URI` before importing the route module, or
+  - mock `@/lib/db` (for example, `vi.mock('@/lib/db', () => ({ connectDB: vi.fn() }))`) before module import.

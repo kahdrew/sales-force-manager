@@ -1,0 +1,39 @@
+{
+  "featureId": "account-pages",
+  "reviewedAt": "2026-04-17T03:17:56Z",
+  "commitId": "ad3513b",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The account list/detail/create-edit/delete UI is broadly implemented, but a blocking validation mismatch can cause create/edit submission failures without inline guidance.",
+    "issues": [
+      {
+        "file": "src/components/accounts/AccountFormDialog.tsx",
+        "line": 141,
+        "severity": "blocking",
+        "description": "The form treats ICP tier as optional (`icpTier: formData.icpTier || undefined`) and `validate()` does not enforce it, but the Account schema requires ICP tier (`src/lib/models/Account.ts:35`). Users can submit the form with only the starred fields filled and receive a server-side validation error instead of inline required-field validation, which breaks the expected successful create flow."
+      },
+      {
+        "file": "src/app/accounts/page.tsx",
+        "line": 76,
+        "severity": "non_blocking",
+        "description": "On fetch failure, the page only clears loading and does not surface an error state; because empty-state rendering is driven by `accounts.length === 0`, users can be shown 'No accounts yet' on network/API errors (`src/app/accounts/page.tsx:240`), which is misleading."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The fullstack-worker skill requires tests-first TDD, but this run explicitly implemented before finishing tests.",
+      "evidence": "Handoff `...account-pages__5a337853-20af-47af-97e8-52a1aac08045.json` shows `skillFeedback.followedProcedure: true` with a deviation at lines 141-143 (`step`: `3. Write Tests First (TDD)`). Skill procedure states `### 3. Write Tests First (TDD)` (`.factory/skills/fullstack-worker/SKILL.md:34`)."
+    },
+    {
+      "area": "skills",
+      "observation": "Skill manual-verification requirements (dev server + curl checks) were not executed in this feature handoff, but the run still marked procedure followed.",
+      "evidence": "Skill manual verification section requires `PORT=3100 npm run dev` and `curl` checks (`.factory/skills/fullstack-worker/SKILL.md:66-73`), while handoff `verification.commandsRun` only lists `npx tsc --noEmit`, `npm run lint`, and `npx vitest run --reporter=verbose` (handoff lines 16, 21, 26)."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Feature review failed due to a blocking create/edit validation mismatch around ICP tier and one non-blocking UX issue in list-page error handling. Transcript and diff evidence were reviewed, and two skill-procedure gaps were noted for shared-state triage."
+}

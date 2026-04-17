@@ -1,0 +1,39 @@
+{
+  "featureId": "account-crud-api",
+  "reviewedAt": "2026-04-17T03:17:30Z",
+  "commitId": "2d5f593",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The feature mostly implements the requested account CRUD routes and test coverage, but the list-search implementation treats user input as raw regex, which can throw on valid user text containing regex metacharacters and does not strictly implement literal substring search.",
+    "issues": [
+      {
+        "file": "src/app/api/accounts/route.ts",
+        "line": 30,
+        "severity": "blocking",
+        "description": "Search uses unescaped user input as `$regex` (`filter.name = { $regex: search, $options: 'i' }`). This violates literal 'substring' semantics and can trigger runtime regex errors for inputs like `[` or `(`, causing 500s instead of safe filtering behavior."
+      },
+      {
+        "file": "src/app/api/accounts/route.ts",
+        "line": 23,
+        "severity": "non_blocking",
+        "description": "`page`/`limit` parsing does not guard against `NaN` (`Math.max(1, parseInt(...))`), so malformed query params can propagate `NaN` into `skip` and produce avoidable query/runtime errors."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "knowledge",
+      "observation": "Next.js 16 route-handler `params` being a Promise is not captured in shared library docs; worker had to discover this from node_modules docs mid-implementation.",
+      "evidence": "worker-transcripts.jsonl (session 1c534228-e0d0-4e26-9901-af74e66c5c06): \"Important note: In Next.js 16, `params` is a `Promise` that must be awaited.\"; .factory/library/architecture.md does not document this gotcha."
+    },
+    {
+      "area": "knowledge",
+      "observation": "Testing route handlers that import `@/lib/db` requires mocking due import-time `MONGODB_URI` throw; this testing caveat is not documented in environment/testing shared docs.",
+      "evidence": "worker-transcripts.jsonl shows failure and workaround: \"db.ts throws when MONGODB_URI is not set... I need to mock connectDB\"; src/lib/db.ts throws at module load when env var is absent; .factory/library/environment.md does not mention this unit-test implication."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed handoff, commit diff, transcript skeleton, and skill guidance for account-crud-api. Core CRUD behavior is present, but a blocking search bug remains: raw regex use for `search` can error and does not provide safe literal substring matching. Report marked fail with one additional non-blocking pagination robustness issue and two shared-state knowledge observations."
+}

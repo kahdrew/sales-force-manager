@@ -1,0 +1,33 @@
+{
+  "featureId": "contact-crud-api",
+  "reviewedAt": "2026-04-17T03:17:21Z",
+  "commitId": "84d8a30",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "Core Contact CRUD routes are implemented with solid coverage, but a requirement-level mismatch exists in GET list filtering semantics for engagement/relationship query values.",
+    "issues": [
+      {
+        "file": "src/app/api/contacts/route.ts",
+        "line": 39,
+        "severity": "blocking",
+        "description": "Feature requirements specify lowercase filter values for query params (`engagementLevel=champion/supporter/neutral/blocker`, `relationshipStrength=strong/medium/weak`), but the implementation applies raw query values directly (`filter.engagementLevel = engagementLevel`, `filter.relationshipStrength = relationshipStrength`) while stored enum values are capitalized (`Champion`, `Strong`, etc.). As a result, required lowercase queries do not filter correctly."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The fullstack-worker skill requires red-phase TDD confirmation and manual curl verification, but this run did neither while `skillFeedback.followedProcedure` was marked true. This indicates a procedure/compliance-tracking gap.",
+      "evidence": "Skill requirements: .factory/skills/fullstack-worker/SKILL.md lines 34-40 (tests should initially fail) and 66-69 (manual verification via curl). Transcript skeleton for workerSessionId 53be3f97-b4b4-44cd-bb70-ed35331a7d6b shows test execution only after creating implementation and contains no curl commands."
+    },
+    {
+      "area": "conventions",
+      "observation": "Mission AGENTS guidance says to use `NextResponse`, but route implementations use the global `Response` API. Convention is currently inconsistent/unclear for workers.",
+      "evidence": "Mission AGENTS.md line 29 says \"Use `NextRequest` and `NextResponse` from `next/server`\"; implementation uses `Response.json`/`new Response` in src/app/api/contacts/route.ts (e.g., lines 72, 123) and src/app/api/contacts/[id]/route.ts (e.g., lines 20, 135)."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Review result: FAIL. Contact CRUD APIs and tests are comprehensive, but the list filter behavior does not satisfy the feature’s specified lowercase engagement/relationship query values, which is a blocking mismatch. Also noted shared-state gaps around skill-procedure compliance tracking and response-convention clarity."
+}
