@@ -25,11 +25,14 @@ describe("Tabs", () => {
     expect(screen.getByRole("tab", { name: /tab 3/i })).toBeDefined();
   });
 
-  it("shows default tab content", () => {
+  it("shows default tab content and hides others via CSS", () => {
     renderTabs();
     expect(screen.getByText("Content 1")).toBeDefined();
-    expect(screen.queryByText("Content 2")).toBeNull();
-    expect(screen.queryByText("Content 3")).toBeNull();
+    // Inactive tabs are still in the DOM but hidden via display:none
+    const content2 = screen.getByText("Content 2");
+    expect((content2.closest('[role="tabpanel"]') as HTMLElement).style.display).toBe("none");
+    const content3 = screen.getByText("Content 3");
+    expect((content3.closest('[role="tabpanel"]') as HTMLElement).style.display).toBe("none");
   });
 
   it("switches tab content on click", async () => {
@@ -37,8 +40,11 @@ describe("Tabs", () => {
     renderTabs();
 
     await user.click(screen.getByRole("tab", { name: /tab 2/i }));
-    expect(screen.queryByText("Content 1")).toBeNull();
-    expect(screen.getByText("Content 2")).toBeDefined();
+    // Tab 1 is now hidden, Tab 2 is visible
+    const content1Panel = screen.getByText("Content 1").closest('[role="tabpanel"]') as HTMLElement;
+    expect(content1Panel.style.display).toBe("none");
+    const content2Panel = screen.getByText("Content 2").closest('[role="tabpanel"]') as HTMLElement;
+    expect(content2Panel.style.display).toBe("");
   });
 
   it("marks active tab with aria-selected", async () => {
@@ -61,10 +67,12 @@ describe("Tabs", () => {
     expect(tablist).toBeDefined();
   });
 
-  it("renders tabpanel role for active content", () => {
+  it("renders tabpanel role for all content panels", () => {
     renderTabs();
-    const tabpanel = screen.getByRole("tabpanel");
-    expect(tabpanel).toBeDefined();
-    expect(tabpanel.textContent).toBe("Content 1");
+    const tabpanels = screen.getAllByRole("tabpanel", { hidden: true });
+    expect(tabpanels).toHaveLength(3);
+    // Only the active panel should be visible (no display:none)
+    const activePanel = tabpanels.find((p) => p.getAttribute("data-state") === "active")!;
+    expect(activePanel.textContent).toBe("Content 1");
   });
 });

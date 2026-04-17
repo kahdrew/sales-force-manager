@@ -117,19 +117,80 @@ export async function GET(request: NextRequest) {
     const allowedSortFields = ['name', 'amount', 'closeDate', 'stage', 'owner'];
     const sortField = allowedSortFields.includes(sortBy) ? sortBy : 'name';
     const sortDirection = sortOrder === 'desc' ? -1 : 1;
-    const sort: Record<string, 1 | -1> = { [sortField]: sortDirection };
 
     // Execute query with pagination
     const skip = (page - 1) * limit;
-    const [opportunities, total] = await Promise.all([
-      Opportunity.find(filter)
-        .sort(sort)
-        .skip(skip)
-        .limit(limit)
-        .populate('accountId', 'name')
-        .lean(),
-      Opportunity.countDocuments(filter),
-    ]);
+
+    // When sorting by stage, use aggregation with canonical pipeline order
+    // instead of lexicographic sort
+    const stageOrderMap: Record<string, number> = {
+      'Prospect': 0,
+      'Discovery': 1,
+      'Scoping': 2,
+      'Technical Validation': 3,
+      'Business Case': 4,
+      'Negotiation': 5,
+      'Closed Won': 6,
+      'Closed Lost': 7,
+    };
+
+    let opportunities;
+    let total: number;
+
+    if (sortField === 'stage') {
+      // Use aggregation pipeline for stage sorting by canonical order
+      const matchStage = Object.keys(filter).length > 0 ? [{ $match: filter }] : [];
+      const pipeline = [
+        ...matchStage,
+        {
+          $addFields: {
+            stageOrder: {
+              $switch: {
+                branches: Object.entries(stageOrderMap).map(([stage, order]) => ({
+                  case: { $eq: ['$stage', stage] },
+                  then: order,
+                })),
+                default: 99,
+              },
+            },
+          },
+        },
+        { $sort: { stageOrder: sortDirection as 1 | -1 } },
+        { $skip: skip },
+        { $limit: limit },
+        {
+          $lookup: {
+            from: 'accounts',
+            localField: 'accountId',
+            foreignField: '_id',
+            as: '_accountLookup',
+            pipeline: [{ $project: { name: 1 } }],
+          },
+        },
+        {
+          $addFields: {
+            accountId: { $arrayElemAt: ['$_accountLookup', 0] },
+          },
+        },
+        { $project: { _accountLookup: 0, stageOrder: 0 } },
+      ];
+
+      [opportunities, total] = await Promise.all([
+        Opportunity.aggregate(pipeline),
+        Opportunity.countDocuments(filter),
+      ]);
+    } else {
+      const sort: Record<string, 1 | -1> = { [sortField]: sortDirection as 1 | -1 };
+      [opportunities, total] = await Promise.all([
+        Opportunity.find(filter)
+          .sort(sort)
+          .skip(skip)
+          .limit(limit)
+          .populate('accountId', 'name')
+          .lean(),
+        Opportunity.countDocuments(filter),
+      ]);
+    }
 
     const totalPages = Math.ceil(total / limit);
 
@@ -194,7 +255,9 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    if (body.stage && !(STAGES as readonly string[]).includes(body.stage)) {
+    if (!body.stage) {
+      errors.push('Stage is required');
+    } else if (!(STAGES as readonly string[]).includes(body.stage)) {
       errors.push(
         `Invalid stage. Must be one of: ${STAGES.join(', ')}`
       );
@@ -217,8 +280,8 @@ export async function POST(request: NextRequest) {
       return Response.json({ error: errors.join(', ') }, { status: 400 });
     }
 
-    // Set initial probability based on stage
-    const stage = (body.stage || 'Prospect') as Stage;
+    // Set initial probability based on stage (stage is validated as required above)
+    const stage = body.stage as Stage;
     const probability = STAGE_PROBABILITIES[stage];
 
     // Initialize stage history with the initial stage

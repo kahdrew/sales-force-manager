@@ -110,19 +110,24 @@ TabsTrigger.displayName = "TabsTrigger";
 
 interface TabsContentProps extends React.HTMLAttributes<HTMLDivElement> {
   value: string;
+  /** When true, unmount the panel instead of hiding it with CSS. Defaults to false (always mounted). */
+  unmountOnHide?: boolean;
 }
 
 const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
-  ({ className, value, ...props }, ref) => {
+  ({ className, value, unmountOnHide = false, ...props }, ref) => {
     const { activeTab } = useTabsContext();
+    const isActive = activeTab === value;
 
-    if (activeTab !== value) return null;
+    // If unmountOnHide is true, use the legacy conditional rendering behavior
+    if (unmountOnHide && !isActive) return null;
 
     return (
       <div
         ref={ref}
         role="tabpanel"
-        data-state={activeTab === value ? "active" : "inactive"}
+        data-state={isActive ? "active" : "inactive"}
+        style={!isActive ? { display: "none" } : undefined}
         className={cn(
           "mt-2 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:ring-offset-zinc-950",
           className

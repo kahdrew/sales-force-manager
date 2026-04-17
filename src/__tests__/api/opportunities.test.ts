@@ -284,6 +284,26 @@ describe('GET /api/opportunities', () => {
     expect(data.opportunities[0].name).toBe('Deal (Phase 1)');
   });
 
+  it('sorts by stage in canonical pipeline order (not lexicographic)', async () => {
+    const account = await createTestAccount();
+    await createTestOpportunity(account._id, { name: 'Negotiation Deal', stage: 'Negotiation', probability: 90 });
+    await createTestOpportunity(account._id, { name: 'Business Case Deal', stage: 'Business Case', probability: 70 });
+    await createTestOpportunity(account._id, { name: 'Prospect Deal', stage: 'Prospect', probability: 5 });
+    await createTestOpportunity(account._id, { name: 'Discovery Deal', stage: 'Discovery', probability: 15 });
+
+    const request = createRequest('http://localhost:3100/api/opportunities?sortBy=stage&sortOrder=asc');
+    const response = await listOpportunities(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.opportunities).toHaveLength(4);
+    // Pipeline order: Prospect(0) < Discovery(1) < Business Case(4) < Negotiation(5)
+    expect(data.opportunities[0].name).toBe('Prospect Deal');
+    expect(data.opportunities[1].name).toBe('Discovery Deal');
+    expect(data.opportunities[2].name).toBe('Business Case Deal');
+    expect(data.opportunities[3].name).toBe('Negotiation Deal');
+  });
+
   it('populates account name', async () => {
     const account = await createTestAccount({ name: 'Test Account' });
     await createTestOpportunity(account._id, { name: 'Test Deal' });
@@ -560,6 +580,7 @@ describe('POST /api/opportunities', () => {
         amount: 0,
         closeDate: '2026-12-31',
         owner: 'Jane Sales',
+        stage: 'Prospect',
       }),
     });
 
@@ -568,6 +589,27 @@ describe('POST /api/opportunities', () => {
 
     expect(response.status).toBe(201);
     expect(data.amount).toBe(0);
+  });
+
+  it('returns 400 when stage is missing', async () => {
+    const account = await createTestAccount();
+
+    const request = createRequest('http://localhost:3100/api/opportunities', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Test Deal',
+        accountId: account._id.toString(),
+        amount: 100000,
+        closeDate: '2026-12-31',
+        owner: 'Jane Sales',
+      }),
+    });
+
+    const response = await createOpportunity(request);
+    expect(response.status).toBe(400);
+    const data = await response.json();
+    expect(data.error).toContain('Stage is required');
   });
 });
 
@@ -636,6 +678,25 @@ describe('PUT /api/opportunities/:id', () => {
     expect(data.amount).toBe(750000);
     // Other fields unchanged
     expect(data.owner).toBe('Jane Sales');
+  });
+
+  it('ignores stage field in update body', async () => {
+    const account = await createTestAccount();
+    const opp = await createTestOpportunity(account._id, { stage: 'Prospect', probability: 5 });
+
+    const request = createRequest(`http://localhost:3100/api/opportunities/${opp._id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Updated Deal', stage: 'Closed Won' }),
+    });
+
+    const response = await updateOpportunity(request, createContext(opp._id.toString()));
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.name).toBe('Updated Deal');
+    // Stage should NOT have changed — it's stripped from the update body
+    expect(data.stage).toBe('Prospect');
   });
 
   it('returns 400 when name is set to empty', async () => {
@@ -757,10 +818,18 @@ describe('PUT /api/opportunities/:id/stage', () => {
   it('updates probability correctly through all stages', async () => {
     const account = await createTestAccount();
 
-    // Create with Prospect and skip exit criteria for this test
+    // Create with Prospect and satisfy all exit criteria for each stage
     const opp = await createTestOpportunity(account._id, {
       stage: 'Prospect',
       probability: 5,
+      description: 'Has description', // Prospect exit criteria
+      meddpicc: {
+        implicatePain: { score: 3 }, // Discovery exit criteria
+        decisionCriteria: { score: 2 }, // Scoping exit criteria
+        metrics: { score: 2 }, // Technical Validation exit criteria
+        economicBuyer: { score: 2 }, // Business Case exit criteria
+        paperProcess: { score: 2 }, // Negotiation exit criteria
+      },
     });
 
     const stages = [
@@ -776,7 +845,7 @@ describe('PUT /api/opportunities/:id/stage', () => {
       const request = createRequest(`http://localhost:3100/api/opportunities/${opp._id}/stage`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stage, changedBy: 'Jane Sales', skipExitCriteria: true }),
+        body: JSON.stringify({ stage, changedBy: 'Jane Sales' }),
       });
 
       const response = await updateStage(request, createContext(opp._id.toString()));
@@ -816,11 +885,11 @@ describe('PUT /api/opportunities/:id/stage', () => {
       probability: 90,
     });
 
-    // Without lossReason
+    // Without lossReason — moving backward to Closed Lost, no exit criteria needed
     const request = createRequest(`http://localhost:3100/api/opportunities/${opp._id}/stage`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stage: 'Closed Lost', skipExitCriteria: true }),
+      body: JSON.stringify({ stage: 'Closed Lost' }),
     });
 
     const response = await updateStage(request, createContext(opp._id.toString()));
@@ -834,6 +903,9 @@ describe('PUT /api/opportunities/:id/stage', () => {
     const opp = await createTestOpportunity(account._id, {
       stage: 'Negotiation',
       probability: 90,
+      meddpicc: {
+        paperProcess: { score: 2 }, // Negotiation exit criteria
+      },
     });
 
     const request = createRequest(`http://localhost:3100/api/opportunities/${opp._id}/stage`, {
@@ -843,7 +915,6 @@ describe('PUT /api/opportunities/:id/stage', () => {
         stage: 'Closed Lost',
         lossReason: 'Lost to competitor',
         changedBy: 'Jane Sales',
-        skipExitCriteria: true,
       }),
     });
 
@@ -944,6 +1015,11 @@ describe('PUT /api/opportunities/:id/stage', () => {
     const opp = await createTestOpportunity(account._id, {
       stage: 'Prospect',
       probability: 5,
+      description: 'Has description', // Prospect exit criteria
+      meddpicc: {
+        implicatePain: { score: 3 }, // Discovery exit criteria
+        decisionCriteria: { score: 2 }, // Scoping exit criteria
+      },
     });
 
     // Move Prospect → Discovery
@@ -951,7 +1027,7 @@ describe('PUT /api/opportunities/:id/stage', () => {
       createRequest(`http://localhost:3100/api/opportunities/${opp._id}/stage`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stage: 'Discovery', changedBy: 'Jane', skipExitCriteria: true }),
+        body: JSON.stringify({ stage: 'Discovery', changedBy: 'Jane' }),
       }),
       createContext(opp._id.toString())
     );
@@ -961,17 +1037,17 @@ describe('PUT /api/opportunities/:id/stage', () => {
       createRequest(`http://localhost:3100/api/opportunities/${opp._id}/stage`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stage: 'Scoping', changedBy: 'Jane', skipExitCriteria: true }),
+        body: JSON.stringify({ stage: 'Scoping', changedBy: 'Jane' }),
       }),
       createContext(opp._id.toString())
     );
 
-    // Move Scoping → Discovery (backward)
+    // Move Scoping → Discovery (backward — no exit criteria needed)
     const response = await updateStage(
       createRequest(`http://localhost:3100/api/opportunities/${opp._id}/stage`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stage: 'Discovery', changedBy: 'Jane', skipExitCriteria: true }),
+        body: JSON.stringify({ stage: 'Discovery', changedBy: 'Jane' }),
       }),
       createContext(opp._id.toString())
     );

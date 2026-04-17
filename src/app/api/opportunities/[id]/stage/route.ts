@@ -82,10 +82,9 @@ export async function PUT(
     }
 
     const body = await request.json();
-    const { stage: newStage, changedBy, skipExitCriteria } = body as {
+    const { stage: newStage, changedBy } = body as {
       stage?: string;
       changedBy?: string;
-      skipExitCriteria?: boolean;
     };
 
     if (!newStage) {
@@ -127,27 +126,25 @@ export async function PUT(
       }
     }
 
-    // Validate exit criteria for the current stage (only when advancing forward)
-    if (!skipExitCriteria) {
-      const currentStageIndex = STAGES.indexOf(currentStage);
-      const newStageIndex = STAGES.indexOf(newStage as Stage);
+    // Validate exit criteria for the current stage (always enforced when advancing forward)
+    const currentStageIndex = STAGES.indexOf(currentStage);
+    const newStageIndex = STAGES.indexOf(newStage as Stage);
 
-      // Only validate exit criteria when moving forward (not backward)
-      if (newStageIndex > currentStageIndex) {
-        const exitCriteria = STAGE_EXIT_CRITERIA[currentStage];
-        if (exitCriteria) {
-          const oppObj = opportunity.toObject() as Record<string, unknown>;
-          const unmetCriteria = exitCriteria.filter((c) => !c.check(oppObj));
+    // Only validate exit criteria when moving forward (not backward)
+    if (newStageIndex > currentStageIndex) {
+      const exitCriteria = STAGE_EXIT_CRITERIA[currentStage];
+      if (exitCriteria) {
+        const oppObj = opportunity.toObject() as Record<string, unknown>;
+        const unmetCriteria = exitCriteria.filter((c) => !c.check(oppObj));
 
-          if (unmetCriteria.length > 0) {
-            return Response.json(
-              {
-                error: 'Exit criteria not met for current stage',
-                unmetCriteria: unmetCriteria.map((c) => c.label),
-              },
-              { status: 400 }
-            );
-          }
+        if (unmetCriteria.length > 0) {
+          return Response.json(
+            {
+              error: 'Exit criteria not met for current stage',
+              unmetCriteria: unmetCriteria.map((c) => c.label),
+            },
+            { status: 400 }
+          );
         }
       }
     }

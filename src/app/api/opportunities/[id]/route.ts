@@ -4,7 +4,7 @@ import connectDB from '@/lib/db';
 import Opportunity from '@/lib/models/Opportunity';
 import Account from '@/lib/models/Account';
 import Contact from '@/lib/models/Contact';
-import { STAGES, FORECAST_CATEGORIES } from '@/types';
+import { FORECAST_CATEGORIES } from '@/types';
 
 export async function GET(
   request: NextRequest,
@@ -65,56 +65,54 @@ export async function PUT(
 
     const body = await request.json();
 
+    // Strip 'stage' field — stage changes must go through /api/opportunities/[id]/stage
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { stage: _ignoredStage, ...updateBody } = body as Record<string, unknown>;
+
     // Validate fields if they're being updated
     const errors: string[] = [];
 
     if (
-      body.name !== undefined &&
-      (typeof body.name !== 'string' || body.name.trim() === '')
+      updateBody.name !== undefined &&
+      (typeof updateBody.name !== 'string' || (updateBody.name as string).trim() === '')
     ) {
       errors.push('Name cannot be empty');
     }
 
-    if (body.accountId !== undefined) {
-      if (!mongoose.Types.ObjectId.isValid(body.accountId)) {
+    if (updateBody.accountId !== undefined) {
+      if (!mongoose.Types.ObjectId.isValid(updateBody.accountId as string)) {
         errors.push('Invalid Account ID');
       } else {
-        const account = await Account.findById(body.accountId).lean();
+        const account = await Account.findById(updateBody.accountId).lean();
         if (!account) {
           errors.push('Account not found');
         }
       }
     }
 
-    if (body.amount !== undefined) {
-      if (typeof body.amount !== 'number' || body.amount < 0) {
+    if (updateBody.amount !== undefined) {
+      if (typeof updateBody.amount !== 'number' || (updateBody.amount as number) < 0) {
         errors.push('Amount must be a non-negative number');
       }
     }
 
-    if (body.closeDate !== undefined) {
-      const date = new Date(body.closeDate);
+    if (updateBody.closeDate !== undefined) {
+      const date = new Date(updateBody.closeDate as string);
       if (isNaN(date.getTime())) {
         errors.push('Invalid close date');
       }
     }
 
-    if (body.stage !== undefined) {
-      if (!(STAGES as readonly string[]).includes(body.stage)) {
-        errors.push(`Invalid stage. Must be one of: ${STAGES.join(', ')}`);
-      }
-    }
-
-    if (body.owner !== undefined) {
-      if (typeof body.owner !== 'string' || body.owner.trim() === '') {
+    if (updateBody.owner !== undefined) {
+      if (typeof updateBody.owner !== 'string' || (updateBody.owner as string).trim() === '') {
         errors.push('Owner cannot be empty');
       }
     }
 
-    if (body.forecastCategory !== undefined) {
+    if (updateBody.forecastCategory !== undefined) {
       if (
         !(FORECAST_CATEGORIES as readonly string[]).includes(
-          body.forecastCategory
+          updateBody.forecastCategory as typeof FORECAST_CATEGORIES[number]
         )
       ) {
         errors.push(
@@ -127,7 +125,7 @@ export async function PUT(
       return Response.json({ error: errors.join(', ') }, { status: 400 });
     }
 
-    const opportunity = await Opportunity.findByIdAndUpdate(id, body, {
+    const opportunity = await Opportunity.findByIdAndUpdate(id, updateBody, {
       returnDocument: 'after',
       runValidators: true,
     }).lean();
