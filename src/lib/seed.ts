@@ -4,6 +4,7 @@ import Opportunity from '@/lib/models/Opportunity';
 import Meeting from '@/lib/models/Meeting';
 import Activity from '@/lib/models/Activity';
 import type { Stage, ForecastCategory } from '@/types';
+import { STAGE_PROBABILITIES } from '@/types';
 
 // ============================================================================
 // Seed Data Definitions
@@ -656,6 +657,7 @@ export async function seedDatabase(): Promise<{
       amount: o.amount,
       closeDate,
       stage: o.stage,
+      probability: STAGE_PROBABILITIES[o.stage],
       owner: o.owner,
       forecastCategory: o.forecastCategory,
       description: o.description,

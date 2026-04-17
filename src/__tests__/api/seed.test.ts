@@ -8,6 +8,8 @@ import Opportunity from '@/lib/models/Opportunity';
 import Meeting from '@/lib/models/Meeting';
 import Activity from '@/lib/models/Activity';
 import { seedDatabase } from '@/lib/seed';
+import { STAGE_PROBABILITIES } from '@/types';
+import type { Stage } from '@/types';
 
 let mongoServer: MongoMemoryServer;
 
@@ -177,6 +179,57 @@ describe('seedDatabase', () => {
       expect(activity.contactId).toBeTruthy();
       expect(activity.opportunityId).toBeTruthy();
     }
+  });
+
+  it('creates opportunities with correct probability values matching their stage', async () => {
+    await seedDatabase();
+
+    const opportunities = await Opportunity.find({});
+    expect(opportunities.length).toBeGreaterThan(0);
+
+    for (const opp of opportunities) {
+      const expectedProbability = STAGE_PROBABILITIES[opp.stage as Stage];
+      expect(opp.probability).toBe(expectedProbability);
+    }
+  });
+
+  it('sets probability correctly for each specific stage in seed data', async () => {
+    await seedDatabase();
+
+    const opportunities = await Opportunity.find({});
+
+    // Verify specific stage-probability mappings from seed data
+    const prospectOpp = opportunities.find((o) => o.stage === 'Prospect');
+    expect(prospectOpp).toBeTruthy();
+    expect(prospectOpp!.probability).toBe(5);
+
+    const discoveryOpp = opportunities.find((o) => o.stage === 'Discovery');
+    expect(discoveryOpp).toBeTruthy();
+    expect(discoveryOpp!.probability).toBe(15);
+
+    const scopingOpp = opportunities.find((o) => o.stage === 'Scoping');
+    expect(scopingOpp).toBeTruthy();
+    expect(scopingOpp!.probability).toBe(30);
+
+    const techValOpp = opportunities.find((o) => o.stage === 'Technical Validation');
+    expect(techValOpp).toBeTruthy();
+    expect(techValOpp!.probability).toBe(50);
+
+    const bizCaseOpp = opportunities.find((o) => o.stage === 'Business Case');
+    expect(bizCaseOpp).toBeTruthy();
+    expect(bizCaseOpp!.probability).toBe(70);
+
+    const negotiationOpp = opportunities.find((o) => o.stage === 'Negotiation');
+    expect(negotiationOpp).toBeTruthy();
+    expect(negotiationOpp!.probability).toBe(90);
+
+    const closedWonOpp = opportunities.find((o) => o.stage === 'Closed Won');
+    expect(closedWonOpp).toBeTruthy();
+    expect(closedWonOpp!.probability).toBe(100);
+
+    const closedLostOpp = opportunities.find((o) => o.stage === 'Closed Lost');
+    expect(closedLostOpp).toBeTruthy();
+    expect(closedLostOpp!.probability).toBe(0);
   });
 
   it('is idempotent - calling twice produces same state', async () => {
