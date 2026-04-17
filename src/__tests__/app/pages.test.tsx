@@ -1,9 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-// AccountsPage is now a client component with fetch - tested separately
-// import AccountsPage from "@/app/accounts/page";
-import ContactsPage from "@/app/contacts/page";
+// AccountsPage is now a client component with fetch - tested separately in accounts-page.test.tsx
+// ContactsPage is now a client component with fetch - tested separately in contacts-page.test.tsx
 import OpportunitiesPage from "@/app/opportunities/page";
 import MeetingsPage from "@/app/meetings/page";
 import PipelinePage from "@/app/pipeline/page";
@@ -35,19 +34,8 @@ describe("Dashboard Page", () => {
 // Accounts Page tests moved to separate file (accounts-page.test.tsx)
 // since it's now a client component with fetch calls
 
-describe("Contacts Page", () => {
-  it("renders Contacts heading", () => {
-    render(<ContactsPage />);
-    expect(
-      screen.getByRole("heading", { name: "Contacts" })
-    ).toBeInTheDocument();
-  });
-
-  it("renders empty state", () => {
-    render(<ContactsPage />);
-    expect(screen.getByText("No contacts yet")).toBeInTheDocument();
-  });
-});
+// Contacts Page tests moved to separate file (contacts-page.test.tsx)
+// since it's now a client component with fetch calls
 
 describe("Opportunities Page", () => {
   it("renders Opportunities heading", () => {

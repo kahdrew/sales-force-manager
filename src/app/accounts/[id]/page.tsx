@@ -355,7 +355,19 @@ export default function AccountDetailPage() {
                   </TableHeader>
                   <TableBody>
                     {contacts.map((contact) => (
-                      <TableRow key={contact._id}>
+                      <TableRow
+                        key={contact._id}
+                        className="cursor-pointer"
+                        onClick={() => router.push(`/contacts/${contact._id}`)}
+                        role="link"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            router.push(`/contacts/${contact._id}`);
+                          }
+                        }}
+                      >
                         <TableCell className="font-medium text-zinc-900">
                           {contact.name}
                         </TableCell>
