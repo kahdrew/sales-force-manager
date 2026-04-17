@@ -1,7 +1,7 @@
 {
   "milestone": "accounts-contacts",
-  "round": 1,
-  "status": "fail",
+  "round": 2,
+  "status": "pass",
   "validatorsRun": {
     "test": {
       "passed": true,
@@ -20,69 +20,19 @@
     }
   },
   "reviewsSummary": {
-    "total": 4,
-    "passed": 0,
-    "failed": 4,
-    "failedFeatures": [
-      "account-crud-api",
-      "account-pages",
-      "contact-crud-api",
-      "contact-pages"
-    ]
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "failedFeatures": []
   },
-  "blockingIssues": [
-    {
-      "featureId": "account-crud-api",
-      "severity": "blocking",
-      "description": "Account search uses raw user input as Mongo regex (`$regex: search`) instead of escaped literal substring matching, which can throw on regex metacharacters and violate expected search behavior."
-    },
-    {
-      "featureId": "account-pages",
-      "severity": "blocking",
-      "description": "Account form does not enforce ICP tier as required while schema requires it, causing server-side validation failures instead of inline client validation during create/edit."
-    },
-    {
-      "featureId": "contact-crud-api",
-      "severity": "blocking",
-      "description": "Contacts list filtering expects lowercase query values in feature spec (`champion`, `strong`, etc.) but implementation compares raw query values against capitalized stored enums, so required filter semantics are not met."
-    },
-    {
-      "featureId": "contact-pages",
-      "severity": "blocking",
-      "description": "Contact account-column sorting is mapped to `accountId` (ObjectId) rather than account name, so sort-by-account behavior is incorrect."
-    }
-  ],
-  "appliedUpdates": [
-    {
-      "target": "library",
-      "description": "Added Next.js 16 route-handler `params` Promise gotcha and await pattern to `.factory/library/architecture.md`.",
-      "sourceFeature": "account-crud-api"
-    },
-    {
-      "target": "library",
-      "description": "Added `src/lib/db.ts` import-time `MONGODB_URI` testing caveat and mocking guidance to `.factory/library/environment.md`.",
-      "sourceFeature": "account-crud-api"
-    }
-  ],
-  "suggestedGuidanceUpdates": [
-    {
-      "target": "skill:fullstack-worker",
-      "suggestion": "Clarify and enforce evidence requirements for TDD and manual verification: require explicit red-phase test command/output and required manual/curl checks in handoff, and require `followedProcedure: false` when omitted.",
-      "evidence": "Three reviews (`account-pages`, `contact-crud-api`, `contact-pages`) found repeated mismatch where runs reported procedure followed while transcript evidence showed implementation-before-tests and no manual/curl verification.",
-      "isSystemic": true
-    },
-    {
-      "target": "AGENTS.md",
-      "suggestion": "Clarify route-handler response convention (`NextResponse` vs Web `Response`) to avoid conflicting guidance and inconsistent implementations.",
-      "evidence": "`contact-crud-api` review flagged mission guidance requiring `NextResponse` while current implementation and tests rely on `Response` in multiple route files.",
-      "isSystemic": true
-    }
-  ],
+  "blockingIssues": [],
+  "appliedUpdates": [],
+  "suggestedGuidanceUpdates": [],
   "rejectedObservations": [
     {
-      "observation": "Repeated TDD/manual-verification deviation observations across multiple feature reviews.",
-      "reason": "duplicate"
+      "observation": "The fullstack-worker skill requires tests-first TDD, but this fix run implemented code changes before adding new tests while handoff still reports `followedProcedure: true`.",
+      "reason": "already-documented"
     }
   ],
-  "previousRound": null
+  "previousRound": ".factory/validation/accounts-contacts/scrutiny/synthesis.round1.json"
 }
