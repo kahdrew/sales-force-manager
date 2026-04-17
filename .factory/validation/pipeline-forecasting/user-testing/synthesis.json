@@ -1,0 +1,79 @@
+{
+  "milestone": "pipeline-forecasting",
+  "round": 1,
+  "status": "fail",
+  "assertionsSummary": {
+    "total": 14,
+    "passed": 0,
+    "failed": 0,
+    "blocked": 14
+  },
+  "passedAssertions": [],
+  "failedAssertions": [],
+  "blockedAssertions": [
+    {
+      "id": "VAL-FCST-001",
+      "blockedBy": "Blocked by backend DB connectivity failure preventing forecast payload retrieval."
+    },
+    {
+      "id": "VAL-FCST-002",
+      "blockedBy": "Blocked because forecast records are not retrievable from API."
+    },
+    {
+      "id": "VAL-FCST-003",
+      "blockedBy": "Blocked by API/backend failure across quarter variants."
+    },
+    {
+      "id": "VAL-FCST-004",
+      "blockedBy": "Blocked due inability to load opportunities in forecast view, so inline update workflow could not be exercised."
+    },
+    {
+      "id": "VAL-FCST-005",
+      "blockedBy": "Blocked by forecast API failure."
+    },
+    {
+      "id": "VAL-FCST-006",
+      "blockedBy": "Blocked because backend error prevents reaching empty-state logic that depends on successful API responses."
+    },
+    {
+      "id": "VAL-PIPE-001",
+      "blockedBy": "Blocked by backend/API prerequisite failure: pipeline endpoint is returning 500 due MongoDB SRV DNS resolution error."
+    },
+    {
+      "id": "VAL-PIPE-002",
+      "blockedBy": "Blocked because required metric values and underlying opportunity dataset are unavailable due backend failure."
+    },
+    {
+      "id": "VAL-PIPE-003",
+      "blockedBy": "Blocked by API/database outage preventing visibility and validation of metric values."
+    },
+    {
+      "id": "VAL-PIPE-004",
+      "blockedBy": "Blocked because chart data request fails before chart can render."
+    },
+    {
+      "id": "VAL-PIPE-005",
+      "blockedBy": "Blocked by data-fetch failure from backend pipeline endpoint."
+    },
+    {
+      "id": "VAL-PIPE-006",
+      "blockedBy": "Blocked because dashboard data dependency fails before aging breakdown can be computed/rendered."
+    },
+    {
+      "id": "VAL-PIPE-007",
+      "blockedBy": "Blocked by backend pipeline data failure."
+    },
+    {
+      "id": "VAL-PIPE-008",
+      "blockedBy": "Blocked by backend/API prerequisite failure, so both data-change reactivity and date-range filtering cannot be validated."
+    }
+  ],
+  "appliedUpdates": [
+    {
+      "target": "user-testing.md",
+      "description": "Added pipeline-forecasting setup findings: /api/pipeline, /api/forecasts, and /api/opportunities return 500 due MongoDB SRV DNS failure; documented curl evidence recommendation when browser network capture lacks status details.",
+      "source": "flow-report"
+    }
+  ],
+  "previousRound": null
+}

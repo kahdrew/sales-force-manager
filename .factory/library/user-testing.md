@@ -56,3 +56,5 @@ Testing surface, required testing skills/tools, and resource cost classification
 
 - Current `.env.local` uses a placeholder Atlas URI (`cluster.mongodb.net`), which is not resolvable in this environment.
 - Observed impact: `POST /api/seed` returns 500 (`querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net`), so assertions requiring seeded persisted data may be blocked until a working MongoDB URI is available.
+- Pipeline/Forecasting validation also confirmed `GET /api/pipeline`, `GET /api/forecasts`, and `GET /api/opportunities` return the same 500 DNS error while the placeholder URI is in use.
+- For dashboard/forecast assertions, capture API status evidence via `curl` in addition to browser tooling because some `agent-browser` runs omit response status details from captured network artifacts.
