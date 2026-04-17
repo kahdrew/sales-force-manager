@@ -7,15 +7,16 @@ import {
   Trophy,
   Pencil,
   Trash2,
-  ArrowLeft,
   CheckCircle2,
   XCircle,
   Target,
   BookOpen,
   Shield,
+  ArrowLeft,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 import {
   Card,
   CardHeader,
@@ -172,13 +173,15 @@ export default function WinLossDetailPage() {
     <div>
       {/* Header */}
       <div className="mb-6">
-        <Link
-          href="/win-loss"
-          className="mb-4 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-700"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Win/Loss
-        </Link>
+        <Breadcrumb
+          items={[
+            { label: "Win/Loss", href: "/win-loss" },
+            ...(record.opportunityId
+              ? [{ label: record.opportunityId.name, href: `/opportunities/${record.opportunityId._id}` }]
+              : []),
+            { label: `${record.outcome === "won" ? "Win" : "Loss"} Analysis` },
+          ]}
+        />
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-zinc-900">

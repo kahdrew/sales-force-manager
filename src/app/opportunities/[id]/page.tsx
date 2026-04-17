@@ -17,6 +17,7 @@ import {
   AlertCircle,
   Calendar,
 } from "lucide-react";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -37,6 +38,7 @@ import {
   OpportunityRiskSummary,
   OpportunityInspectionsSection,
 } from "@/components/inspections/OpportunityInspections";
+import ActionPlanTab from "@/components/opportunities/ActionPlanTab";
 import {
   getStageBadgeClass,
   getForecastBadgeClass,
@@ -367,13 +369,13 @@ export default function OpportunityDetailPage() {
     <div>
       {/* Header */}
       <div className="mb-6">
-        <Link
-          href="/opportunities"
-          className="mb-4 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-700"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Opportunities
-        </Link>
+        <Breadcrumb
+          items={[
+            { label: "Opportunities", href: "/opportunities" },
+            { label: opportunity.accountId.name, href: `/accounts/${opportunity.accountId._id}` },
+            { label: opportunity.name },
+          ]}
+        />
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
@@ -937,13 +939,10 @@ export default function OpportunityDetailPage() {
         </TabsContent>
 
         <TabsContent value="action-plan" className="overflow-y-auto">
-          <Card>
-            <CardContent className="py-12 text-center">
-              <p className="text-sm text-zinc-500">
-                Action Plan tab will be available in a future update.
-              </p>
-            </CardContent>
-          </Card>
+          <ActionPlanTab
+            opportunityId={opportunity._id}
+            opportunityCloseDate={String(opportunity.closeDate)}
+          />
         </TabsContent>
       </Tabs>
 

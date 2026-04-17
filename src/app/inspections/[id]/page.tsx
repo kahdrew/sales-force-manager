@@ -15,6 +15,7 @@ import {
   Target,
   ListChecks,
 } from "lucide-react";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -192,13 +193,15 @@ export default function InspectionDetailPage() {
     <div>
       {/* Header */}
       <div className="mb-6">
-        <Link
-          href="/inspections"
-          className="mb-4 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-700"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Inspections
-        </Link>
+        <Breadcrumb
+          items={[
+            { label: "Inspections", href: "/inspections" },
+            ...(inspection.opportunityId
+              ? [{ label: inspection.opportunityId.name, href: `/opportunities/${inspection.opportunityId._id}` }]
+              : []),
+            { label: `Inspection on ${formatLongDate(inspection.inspectionDate)}` },
+          ]}
+        />
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-zinc-900">

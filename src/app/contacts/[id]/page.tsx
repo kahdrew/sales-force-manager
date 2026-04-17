@@ -14,7 +14,9 @@ import {
   Briefcase,
   Shield,
   UserCheck,
+  Calendar,
 } from "lucide-react";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -28,6 +30,119 @@ import ContactFormDialog from "@/components/contacts/ContactFormDialog";
 import DeleteContactDialog from "@/components/contacts/DeleteContactDialog";
 import ActivityTimeline from "@/components/ActivityTimeline";
 import type { IContact } from "@/types";
+
+interface MeetingRowItem {
+  _id: string;
+  title: string;
+  type: string;
+  dateTime: string;
+  duration: number;
+  opportunityId?: { _id: string; name: string } | null;
+}
+
+function getMeetingTypeBadgeClass(type: string) {
+  switch (type) {
+    case "Discovery": return "bg-sky-100 text-sky-800 border-sky-200";
+    case "Demo": return "bg-violet-100 text-violet-800 border-violet-200";
+    case "POC Review": return "bg-amber-100 text-amber-800 border-amber-200";
+    case "Business Case": return "bg-orange-100 text-orange-800 border-orange-200";
+    case "Negotiation": return "bg-rose-100 text-rose-800 border-rose-200";
+    case "QBR": return "bg-emerald-100 text-emerald-800 border-emerald-200";
+    case "Internal": return "bg-zinc-100 text-zinc-700 border-zinc-200";
+    default: return "";
+  }
+}
+
+function ContactMeetingsCard({ contactId }: { contactId: string }) {
+  const [meetings, setMeetings] = useState<MeetingRowItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
+
+  useEffect(() => {
+    fetch(`/api/meetings?contactId=${contactId}`)
+      .then((r) => (r.ok ? r.json() : { meetings: [] }))
+      .then((data) => {
+        setMeetings(data.meetings ?? []);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, [contactId]);
+
+  if (loading) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">
+            <Calendar className="mr-2 inline h-5 w-5" />
+            Meetings
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="h-16 w-full" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg">
+          <Calendar className="mr-2 inline h-5 w-5" />
+          Meetings ({meetings.length})
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        {meetings.length === 0 ? (
+          <div className="py-4 text-center">
+            <Calendar className="mx-auto h-8 w-8 text-zinc-300" />
+            <p className="mt-2 text-sm text-zinc-500">No meetings yet</p>
+            <p className="mt-1 text-xs text-zinc-400">
+              Meetings where this contact is an attendee will appear here.
+            </p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-zinc-100">
+            {meetings.slice(0, 5).map((m) => (
+              <li
+                key={m._id}
+                className="py-2 cursor-pointer hover:bg-zinc-50 -mx-2 px-2 rounded"
+                onClick={() => router.push(`/meetings/${m._id}`)}
+                role="link"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    router.push(`/meetings/${m._id}`);
+                  }
+                }}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-zinc-900">
+                    {m.title}
+                  </span>
+                  <Badge
+                    variant="outline"
+                    className={`text-xs ${getMeetingTypeBadgeClass(m.type)}`}
+                  >
+                    {m.type}
+                  </Badge>
+                </div>
+                <p className="mt-0.5 text-xs text-zinc-500">
+                  {new Date(m.dateTime).toLocaleDateString(undefined, {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
 
 type ContactWithAccount = Omit<IContact, "_id" | "accountId"> & {
   _id: string;
@@ -159,13 +274,15 @@ export default function ContactDetailPage() {
     <div>
       {/* Header */}
       <div className="mb-6">
-        <Link
-          href="/contacts"
-          className="mb-4 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-700"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Contacts
-        </Link>
+        <Breadcrumb
+          items={[
+            { label: "Contacts", href: "/contacts" },
+            ...(accountObj
+              ? [{ label: accountObj.name, href: `/accounts/${accountObj._id}` }]
+              : []),
+            { label: contact.name },
+          ]}
+        />
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
@@ -330,6 +447,9 @@ export default function ContactDetailPage() {
 
         {/* Sidebar */}
         <div className="space-y-6">
+          {/* Meetings */}
+          <ContactMeetingsCard contactId={contact._id} />
+
           {/* Activity Timeline */}
           <ActivityTimeline
             contactId={contact._id}

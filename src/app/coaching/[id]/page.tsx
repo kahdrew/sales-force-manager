@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   Zap,
 } from "lucide-react";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -205,13 +206,15 @@ export default function CoachingDetailPage() {
     <div>
       {/* Header */}
       <div className="mb-6">
-        <Link
-          href="/coaching"
-          className="mb-4 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-700"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Coaching
-        </Link>
+        <Breadcrumb
+          items={[
+            { label: "Coaching", href: "/coaching" },
+            ...(s.opportunityId
+              ? [{ label: s.opportunityId.name, href: `/opportunities/${s.opportunityId._id}` }]
+              : []),
+            { label: SESSION_TYPE_LABELS[s.type] || s.type },
+          ]}
+        />
         <div className="flex items-start justify-between">
           <div>
             <div className="flex items-center gap-3">

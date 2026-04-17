@@ -247,6 +247,9 @@ export default function InspectionFormDialog({
   const oppSearchAbortRef = useRef<AbortController | null>(null);
   const prevOpenRef = useRef(false);
 
+  // MEDDPICC reference data from the opportunity
+  const [meddpiccRef, setMeddpiccRef] = useState<Record<string, unknown> | null>(null);
+
   // Click outside to close opportunity dropdown
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -305,6 +308,36 @@ export default function InspectionFormDialog({
     return () => clearTimeout(timer);
   }, [form.opportunitySearch, searchOpportunities, lockedOpportunityId]);
 
+  // Fetch MEDDPICC reference data from the opportunity
+  const fetchMeddpiccRef = useCallback((oppId: string) => {
+    fetch(`/api/opportunities/${oppId}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const opp = data?.opportunity || data;
+        if (opp?.meddpicc) {
+          setMeddpiccRef(opp.meddpicc);
+          // Pre-populate MEDDPICC gaps from opportunity's scored components (only for new inspections)
+          if (!inspection) {
+            const gaps: Partial<MeddpiccGapsData> = {};
+            const m = opp.meddpicc;
+            if (m.implicatePain?.score > 0) gaps.hasIdentifiedPain = true;
+            if (m.implicatePain?.score > 0 && m.implicatePain?.quantified) gaps.painQuantified = true;
+            if (m.champion?.score > 0) gaps.championConfirmed = true;
+            if (m.economicBuyer?.score > 0) gaps.economicBuyerEngaged = true;
+            if (m.decisionCriteria?.score > 0) gaps.decisionCriteriaSet = true;
+            if (m.decisionProcess?.score > 0) gaps.decisionProcessMapped = true;
+            if (m.paperProcess?.score > 0) gaps.paperProcessUnderstood = true;
+            if (m.competition?.score > 0) gaps.competitionIdentified = true;
+            setForm((prev) => ({
+              ...prev,
+              meddpiccGaps: { ...prev.meddpiccGaps, ...gaps },
+            }));
+          }
+        }
+      })
+      .catch(() => {});
+  }, [inspection]);
+
   useEffect(() => {
     const wasOpened = open && !prevOpenRef.current;
     prevOpenRef.current = open;
@@ -317,6 +350,12 @@ export default function InspectionFormDialog({
       setForm(newForm);
       setErrors({});
       setServerError("");
+      setMeddpiccRef(null);
+
+      // Fetch MEDDPICC reference when we have a locked opportunity
+      if (lockedOpportunityId) {
+        fetchMeddpiccRef(lockedOpportunityId);
+      }
 
       // If editing and opportunityId is a plain string (no name), fetch the name
       if (
@@ -333,12 +372,15 @@ export default function InspectionFormDialog({
               if (name) {
                 setForm((prev) => ({ ...prev, opportunitySearch: name }));
               }
+              if (data?.opportunity?.meddpicc) {
+                setMeddpiccRef(data.opportunity.meddpicc);
+              }
             })
             .catch(() => {});
         }
       }
     }
-  }, [open, inspection, lockedOpportunityId, lockedOpportunityName]);
+  }, [open, inspection, lockedOpportunityId, lockedOpportunityName, fetchMeddpiccRef]);
 
   function validate(): boolean {
     const newErrors: InspectionFormErrors = {};
@@ -643,6 +685,43 @@ export default function InspectionFormDialog({
                 placeholder="Coaching observations and recommendations..."
               />
             </div>
+
+            {/* MEDDPICC Reference from Opportunity */}
+            {meddpiccRef && (
+              <div className="rounded-md border border-blue-200 bg-blue-50 p-4">
+                <h4 className="text-sm font-semibold text-blue-800 mb-2">
+                  Opportunity MEDDPICC State (Reference)
+                </h4>
+                <p className="text-xs text-blue-600 mb-2">
+                  Current MEDDPICC scores from the opportunity. Checkboxes below have been pre-populated based on scored components.
+                </p>
+                <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
+                  {[
+                    { key: "metrics", label: "M" },
+                    { key: "economicBuyer", label: "E" },
+                    { key: "decisionCriteria", label: "D" },
+                    { key: "decisionProcess", label: "D" },
+                    { key: "paperProcess", label: "P" },
+                    { key: "implicatePain", label: "I" },
+                    { key: "champion", label: "C" },
+                    { key: "competition", label: "C" },
+                  ].map(({ key, label }) => {
+                    const comp = meddpiccRef[key] as { score?: number } | undefined;
+                    const score = comp?.score ?? 0;
+                    return (
+                      <div
+                        key={key}
+                        className={`flex items-center gap-1 rounded px-2 py-1 text-xs ${score > 0 ? "bg-emerald-100 text-emerald-800" : "bg-zinc-100 text-zinc-500"}`}
+                      >
+                        <span className="font-bold">{label}</span>
+                        <span>{key.replace(/([A-Z])/g, " $1").trim()}</span>
+                        <span className="ml-auto font-mono">{score}/10</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* MEDDPICC Gaps */}
             <fieldset className="rounded-md border border-zinc-200 p-4">
