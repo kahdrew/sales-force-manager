@@ -34,6 +34,10 @@ import MeddpiccTab from "@/components/opportunities/MeddpiccTab";
 import CotmTab from "@/components/opportunities/CotmTab";
 import ActivityTimeline from "@/components/ActivityTimeline";
 import {
+  OpportunityRiskSummary,
+  OpportunityInspectionsSection,
+} from "@/components/inspections/OpportunityInspections";
+import {
   getStageBadgeClass,
   getForecastBadgeClass,
   getStageDotColor,
@@ -764,10 +768,19 @@ export default function OpportunityDetailPage() {
                   )}
                 </CardContent>
               </Card>
+
+              {/* Inspection History */}
+              <OpportunityInspectionsSection
+                opportunityId={opportunity._id}
+                opportunityName={opportunity.name}
+              />
             </div>
 
             {/* Sidebar */}
             <div className="space-y-6">
+              {/* Risk Summary */}
+              <OpportunityRiskSummary opportunityId={opportunity._id} />
+
               {/* Quick Stats */}
               <Card>
                 <CardHeader>
