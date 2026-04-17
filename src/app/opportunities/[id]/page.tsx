@@ -351,7 +351,7 @@ export default function OpportunityDetailPage() {
       )}
 
       <Tabs defaultValue="overview">
-        <TabsList className="mb-6">
+        <TabsList className="sticky top-0 z-10 mb-6 bg-zinc-100">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="meddpicc">MEDDPICC</TabsTrigger>
           <TabsTrigger value="cotm">CoTM</TabsTrigger>
@@ -359,7 +359,7 @@ export default function OpportunityDetailPage() {
           <TabsTrigger value="action-plan">Action Plan</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview">
+        <TabsContent value="overview" className="overflow-y-auto">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {/* Main Content */}
             <div className="lg:col-span-2 space-y-6">
@@ -807,7 +807,7 @@ export default function OpportunityDetailPage() {
           </div>
         </TabsContent>
 
-        <TabsContent value="meddpicc">
+        <TabsContent value="meddpicc" className="overflow-y-auto">
           <MeddpiccTab
             opportunityId={opportunity._id}
             meddpicc={opportunity.meddpicc}
@@ -815,7 +815,7 @@ export default function OpportunityDetailPage() {
           />
         </TabsContent>
 
-        <TabsContent value="cotm">
+        <TabsContent value="cotm" className="overflow-y-auto">
           <CotmTab
             opportunityId={opportunity._id}
             cotm={opportunity.cotm}
@@ -823,7 +823,7 @@ export default function OpportunityDetailPage() {
           />
         </TabsContent>
 
-        <TabsContent value="activities">
+        <TabsContent value="activities" className="overflow-y-auto">
           <Card>
             <CardContent className="py-12 text-center">
               <p className="text-sm text-zinc-500">
@@ -833,7 +833,7 @@ export default function OpportunityDetailPage() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="action-plan">
+        <TabsContent value="action-plan" className="overflow-y-auto">
           <Card>
             <CardContent className="py-12 text-center">
               <p className="text-sm text-zinc-500">

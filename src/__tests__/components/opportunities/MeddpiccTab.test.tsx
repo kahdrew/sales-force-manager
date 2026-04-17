@@ -39,10 +39,10 @@ function createFullMeddpicc(): IMeddpicc {
 }
 
 describe("MeddpiccTab", () => {
-  let onUpdate: ReturnType<typeof vi.fn>;
+  let onUpdate: ReturnType<typeof vi.fn> & (() => void);
 
   beforeEach(() => {
-    onUpdate = vi.fn();
+    onUpdate = vi.fn() as ReturnType<typeof vi.fn> & (() => void);
     vi.restoreAllMocks();
   });
 
