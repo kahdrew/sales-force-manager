@@ -1,0 +1,63 @@
+{
+  "milestone": "pipeline-forecasting",
+  "round": 1,
+  "status": "fail",
+  "validatorsRun": {
+    "test": {
+      "passed": true,
+      "command": "npx vitest run --reporter=verbose",
+      "exitCode": 0
+    },
+    "typecheck": {
+      "passed": true,
+      "command": "npx tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "passed": true,
+      "command": "npm run lint",
+      "exitCode": 0
+    }
+  },
+  "reviewsSummary": {
+    "total": 2,
+    "passed": 0,
+    "failed": 2,
+    "failedFeatures": [
+      "pipeline-dashboard",
+      "forecast-view"
+    ]
+  },
+  "blockingIssues": [
+    {
+      "featureId": "pipeline-dashboard",
+      "severity": "blocking",
+      "description": "End-date filtering in `src/app/api/pipeline/route.ts` uses `$lte` with a midnight-parsed end date, excluding same-day records and producing incorrect date-range dashboard metrics."
+    },
+    {
+      "featureId": "forecast-view",
+      "severity": "blocking",
+      "description": "Forecast auto-rules are bypassable through `src/app/api/opportunities/[id]/route.ts`, allowing Closed Won/Closed Lost opportunities to persist invalid forecast categories and pollute forecast/pipeline totals."
+    }
+  ],
+  "appliedUpdates": [],
+  "suggestedGuidanceUpdates": [
+    {
+      "target": "skills",
+      "suggestion": "Update `fullstack-worker` manual verification guidance to explicitly handle known placeholder Atlas URI environments by requiring either mock/in-memory validation commands or clear skip criteria for runtime curl checks that are expected to fail due to unresolved Atlas hosts.",
+      "evidence": "In pipeline-dashboard review, manual curl checks failed with `querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net` despite implementation validators passing; this failure mode is already documented in `.factory/library/environment.md`.",
+      "isSystemic": true
+    }
+  ],
+  "rejectedObservations": [
+    {
+      "observation": "Worker implemented API before tests while marking `followedProcedure: true`.",
+      "reason": "worker-specific compliance issue; no shared-state documentation update required in this synthesis."
+    },
+    {
+      "observation": "Worker transcript did not show reading `.factory/library/environment.md` despite skill requirement.",
+      "reason": "worker execution/compliance issue rather than a factual shared-state change to apply now."
+    }
+  ],
+  "previousRound": null
+}

@@ -1,0 +1,33 @@
+{
+  "featureId": "pipeline-dashboard",
+  "reviewedAt": "2026-04-17T06:05:02Z",
+  "commitId": "5257504",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The feature delivers the requested dashboard/API surface (6 metric cards, charts/sections, recharts dependency, polling, and date filters), but there is a correctness bug in date-range handling that can drop valid records on the selected end date.",
+    "issues": [
+      {
+        "file": "src/app/api/pipeline/route.ts",
+        "line": 85,
+        "severity": "blocking",
+        "description": "End-date filtering is not inclusive for the selected day. `endDateParam` is parsed as a midnight timestamp and applied as `$lte` directly, so opportunities created later on that same calendar date are excluded from all dashboard calculations."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The `fullstack-worker` skill requires test-first red/green flow, but this run implemented API code before creating/running the new test file while handoff still marked `followedProcedure: true`.",
+      "evidence": "worker-transcripts.jsonl session 12167c06-8822-4dfa-93fc-860f22f35e0e shows `Create src/app/api/pipeline/route.ts` before `Create src/__tests__/api/pipeline.test.ts`; SKILL.md section \"3. Write Tests First (TDD)\" requires tests first."
+    },
+    {
+      "area": "skills",
+      "observation": "Manual verification guidance in `fullstack-worker` does not account for this mission's placeholder Atlas URI behavior, which led to expected runtime API failures during curl checks.",
+      "evidence": "Handoff verification includes `curl -s http://localhost:3100/api/pipeline` returning `querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net`; `.factory/library/environment.md` already documents placeholder URI failure mode."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed pipeline-dashboard commit 5257504 and transcript for worker session 12167c06-8822-4dfa-93fc-860f22f35e0e. Implementation broadly matches scope, but end-date filtering in `GET /api/pipeline` excludes records later on the selected end day, causing incorrect metric/chart recalculation for date-range filters."
+}

@@ -1,0 +1,28 @@
+{
+  "featureId": "forecast-view",
+  "reviewedAt": "2026-04-17T06:05:04Z",
+  "commitId": "9ccd3f310ceca9300d9b885495e3d9d128a4e82e",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "Forecast view and forecasts API are largely implemented as described, but auto-rule enforcement for Closed Won/Closed Lost is incomplete and can be bypassed through existing opportunity update flows, which can place Closed Lost deals back into pipeline categories.",
+    "issues": [
+      {
+        "file": "src/app/api/opportunities/[id]/route.ts",
+        "line": 128,
+        "severity": "blocking",
+        "description": "VAL-FCST-004 requires Closed Won => Commit and Closed Lost => Omitted (excluded from pipeline totals), but this update route accepts forecastCategory changes (lines 112-122) and persists them via findByIdAndUpdate (line 128). The model auto-rule only runs when stage is modified in pre-save (src/lib/models/Opportunity.ts:295), so a Closed Lost/Closed Won opportunity can still be edited to Pipeline/Best Case via standard edit flow (src/components/opportunities/OpportunityFormDialog.tsx:264, 448-449), violating the auto-rule and potentially polluting pipeline totals."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The fullstack-worker skill procedure requires reading .factory/library/environment.md during feature setup, but this worker transcript skeleton does not show that step despite skillFeedback.followedProcedure being true.",
+      "evidence": "Skill requirement: .factory/skills/fullstack-worker/SKILL.md (Work Procedure step 1). Transcript skeleton for workerSessionId 855f19e8-312f-4e9c-88a2-3d397430e8cb shows reads for mission.md, validation-contract.md, AGENTS.md, architecture.md, etc., but no Read call for .factory/library/environment.md."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed forecast-view implementation at commit 9ccd3f310ceca9300d9b885495e3d9d128a4e82e (diff + transcript skeleton). The feature is functionally close to spec, but I found a blocking gap: Closed Won/Closed Lost forecast-category auto-rules are not fully enforced across opportunity updates, so invalid categories can still be persisted and affect forecast totals."
+}
