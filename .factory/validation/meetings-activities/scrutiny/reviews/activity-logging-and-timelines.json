@@ -1,0 +1,33 @@
+{
+  "featureId": "activity-logging-and-timelines",
+  "reviewedAt": "2026-04-17T05:33:27Z",
+  "commitId": "fda641e1929a182606eb586e07cc1b024193dcb9",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "Most requested scope is implemented (Activity CRUD APIs, timeline component with filters, timeline placement, indicators, and meeting-triggered activity creation), but there is a blocking reliability bug in meeting auto-activity account association that can prevent required account timeline visibility.",
+    "issues": [
+      {
+        "file": "src/app/api/meetings/route.ts",
+        "line": 135,
+        "severity": "blocking",
+        "description": "Meeting POST auto-activity tries to derive accountId via `mongoose.models.Opportunity` without importing/registering the Opportunity model in this route (imports only Meeting/Activity at lines 1-6). In route executions where Opportunity is not already registered, `Opportunity` is undefined, so accountId is omitted from the auto-created activity. Account timeline fetches by `accountId` filter (`src/app/api/activities/route.ts:39-40`, `src/app/accounts/[id]/page.tsx:649-651`), so these meeting activities may not appear on account detail timelines, violating expected account timeline behavior for logged meetings."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "conventions",
+      "observation": "Shared guidance does not explicitly state that API routes must import any Mongoose model they query, rather than relying on `mongoose.models.*` being pre-registered.",
+      "evidence": "Bug pattern in `src/app/api/meetings/route.ts:135-137` (`mongoose.models.Opportunity` guarded by `if (Opportunity)`) led to conditional/fragile account association behavior."
+    },
+    {
+      "area": "skills",
+      "observation": "The `fullstack-worker` skill's required manual verification step appears out of sync with observed worker behavior and handoff validation metadata.",
+      "evidence": "`.factory/skills/fullstack-worker/SKILL.md` Step 7 requires manual/curl verification, but transcript skeleton + handoff verification commands for this feature include vitest/tsc/lint only (no curl/manual checks) while `skillFeedback.followedProcedure` is still true."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Fail. One blocking issue: meeting auto-created activities can miss accountId because Opportunity model lookup depends on `mongoose.models.Opportunity` without importing the model, which can prevent those activities from appearing in account timelines. No additional non-blocking code defects were identified."
+}

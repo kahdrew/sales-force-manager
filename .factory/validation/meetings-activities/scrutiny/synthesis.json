@@ -1,0 +1,65 @@
+{
+  "milestone": "meetings-activities",
+  "round": 1,
+  "status": "fail",
+  "validatorsRun": {
+    "test": {
+      "passed": true,
+      "command": "npx vitest run --reporter=verbose",
+      "exitCode": 0
+    },
+    "typecheck": {
+      "passed": true,
+      "command": "npx tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "passed": true,
+      "command": "npm run lint",
+      "exitCode": 0
+    }
+  },
+  "reviewsSummary": {
+    "total": 2,
+    "passed": 0,
+    "failed": 2,
+    "failedFeatures": [
+      "meeting-crud-and-pages",
+      "activity-logging-and-timelines"
+    ]
+  },
+  "blockingIssues": [
+    {
+      "featureId": "meeting-crud-and-pages",
+      "severity": "blocking",
+      "description": "Meeting create/edit form uses non-searchable native Select for opportunity selection, missing the required searchable opportunity picker behavior."
+    },
+    {
+      "featureId": "activity-logging-and-timelines",
+      "severity": "blocking",
+      "description": "Meeting POST auto-activity relies on `mongoose.models.Opportunity` without importing/registering Opportunity in the route, causing intermittent missing `accountId` and account timeline visibility gaps."
+    }
+  ],
+  "appliedUpdates": [
+    {
+      "target": "library",
+      "description": "Updated .factory/library/architecture.md with route-handler reliability guidance to import queried Mongoose models directly instead of relying on `mongoose.models.*` pre-registration.",
+      "sourceFeature": "activity-logging-and-timelines"
+    },
+    {
+      "target": "library",
+      "description": "Updated .factory/library/architecture.md to document that the shared Select component is native/non-searchable and to reference the existing searchable relationship picker pattern in OpportunityFormDialog.",
+      "sourceFeature": "meeting-crud-and-pages"
+    }
+  ],
+  "suggestedGuidanceUpdates": [
+    {
+      "target": "fullstack-worker skill",
+      "suggestion": "Align Step 7 manual verification expectations with enforcement in handoff validation. If manual/curl verification is mandatory, require explicit evidence before `followedProcedure: true` can be reported.",
+      "evidence": "Review for activity-logging-and-timelines found transcripts/handoff containing only vitest/tsc/lint commands while skill feedback still marked followedProcedure=true.",
+      "isSystemic": true
+    }
+  ],
+  "rejectedObservations": [],
+  "previousRound": null
+}

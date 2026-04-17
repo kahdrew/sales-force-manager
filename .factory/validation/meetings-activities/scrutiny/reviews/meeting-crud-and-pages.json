@@ -1,0 +1,28 @@
+{
+  "featureId": "meeting-crud-and-pages",
+  "reviewedAt": "2026-04-17T05:33:33Z",
+  "commitId": "c91bd5c",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "Most requested Meeting CRUD functionality is implemented (API routes, list/detail pages, action items, calendar view, and cross-entity display), but one required behavior is missing: the create/edit form does not implement a searchable opportunity selector.",
+    "issues": [
+      {
+        "file": "src/components/meetings/MeetingFormDialog.tsx",
+        "line": 333,
+        "severity": "blocking",
+        "description": "The requirement calls for an opportunity searchable select in the create/edit form, but this form uses the generic Select component (`label=\"Opportunity\"`) which renders a native `<select>` without search capability. This misses explicit feature scope for searchable opportunity selection."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "conventions",
+      "observation": "Searchable relationship selection patterns are not clearly documented in shared guidance, which likely contributed to this miss: the meeting form used the generic non-searchable Select instead of a searchable picker pattern.",
+      "evidence": "src/components/meetings/MeetingFormDialog.tsx:333 uses `<Select label=\"Opportunity\" ...>`; src/components/ui/select.tsx:32 renders native `<select>` only. A searchable pattern already exists at src/components/opportunities/OpportunityFormDialog.tsx:344-365."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Fail: the feature is close, but it misses a blocking requirement (searchable opportunity select in the meeting create/edit form). No additional blocking correctness issues were found in API CRUD, action item toggling, or cross-entity meeting display."
+}

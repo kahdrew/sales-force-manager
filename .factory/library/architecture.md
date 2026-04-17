@@ -91,6 +91,16 @@ src/
 - Pattern: `export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) { const { id } = await params }`.
 - If not awaited, handlers may fail typechecking and runtime assumptions around `params`.
 
+## Mongoose Route-Handler Reliability Notes
+
+- Import/register every Mongoose model that a route queries directly in that route file (or in imported model modules). Avoid relying on `mongoose.models.*` being pre-registered from other requests.
+- Example risk seen in this repo: deriving related entity fields from `mongoose.models.Opportunity` can silently skip data when the model is not registered in-process for that request.
+
+## Searchable Relationship Picker Pattern
+
+- The shared `Select` UI component (`src/components/ui/select.tsx`) is a native `<select>` and is **not searchable**.
+- For relationship fields that can grow (e.g., account/opportunity pickers), use the searchable combobox/popup pattern already implemented in `src/components/opportunities/OpportunityFormDialog.tsx` (Popover + Command list).
+
 ## Database Design Principles
 
 - All models have `timestamps: true` (createdAt, updatedAt)
