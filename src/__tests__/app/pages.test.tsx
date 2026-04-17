@@ -66,11 +66,10 @@ describe("Forecasting Page", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders placeholder", () => {
+  it("renders loading skeleton initially", () => {
     render(<ForecastingPage />);
-    expect(
-      screen.getByText("Forecast view coming soon")
-    ).toBeInTheDocument();
+    const skeletons = document.querySelectorAll(".animate-pulse");
+    expect(skeletons.length).toBeGreaterThan(0);
   });
 });
 

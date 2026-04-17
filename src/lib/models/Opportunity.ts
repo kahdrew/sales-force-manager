@@ -287,10 +287,18 @@ const OpportunitySchema = new Schema<OpportunityDocument>(
   }
 );
 
-// Set probability based on stage before saving
+// Set probability and auto-assign forecast category based on stage before saving
+// Auto-rules per forecast spec:
+//   - Closed Won → forecastCategory = 'Commit'
+//   - Closed Lost → forecastCategory = 'Omitted'
 OpportunitySchema.pre('save', function () {
   if (this.isModified('stage')) {
     this.probability = STAGE_PROBABILITIES[this.stage as Stage];
+    if (this.stage === 'Closed Won') {
+      this.forecastCategory = 'Commit';
+    } else if (this.stage === 'Closed Lost') {
+      this.forecastCategory = 'Omitted';
+    }
   }
 });
 

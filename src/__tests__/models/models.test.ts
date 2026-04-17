@@ -381,6 +381,44 @@ describe('Opportunity Model', () => {
     expect(opp.probability).toBe(70);
   });
 
+  it('auto-sets forecastCategory to Commit when stage changes to Closed Won', async () => {
+    const account = await Account.create({
+      name: 'Test',
+      industry: 'Tech',
+      icpTier: 'Tier 1',
+      segment: 'Enterprise',
+    });
+    const opp = await Opportunity.create({
+      ...getValidOpportunity(account._id as mongoose.Types.ObjectId),
+      forecastCategory: 'Pipeline',
+    });
+    expect(opp.forecastCategory).toBe('Pipeline');
+
+    opp.stage = 'Closed Won';
+    await opp.save();
+    expect(opp.forecastCategory).toBe('Commit');
+    expect(opp.probability).toBe(100);
+  });
+
+  it('auto-sets forecastCategory to Omitted when stage changes to Closed Lost', async () => {
+    const account = await Account.create({
+      name: 'Test',
+      industry: 'Tech',
+      icpTier: 'Tier 1',
+      segment: 'Enterprise',
+    });
+    const opp = await Opportunity.create({
+      ...getValidOpportunity(account._id as mongoose.Types.ObjectId),
+      forecastCategory: 'Best Case',
+    });
+    expect(opp.forecastCategory).toBe('Best Case');
+
+    opp.stage = 'Closed Lost';
+    await opp.save();
+    expect(opp.forecastCategory).toBe('Omitted');
+    expect(opp.probability).toBe(0);
+  });
+
   it('defaults stage to Prospect with 5% probability', async () => {
     const account = await Account.create({
       name: 'Test',
