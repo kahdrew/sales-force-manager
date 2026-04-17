@@ -1,0 +1,184 @@
+{
+  "groupId": "group-forecasting",
+  "testedAt": "2026-04-17T06:11:36Z",
+  "isolation": {
+    "milestone": "pipeline-forecasting",
+    "missionDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067",
+    "appUrl": "http://localhost:3100",
+    "authentication": "none",
+    "assignedAssertions": [
+      "VAL-FCST-001",
+      "VAL-FCST-002",
+      "VAL-FCST-003",
+      "VAL-FCST-004",
+      "VAL-FCST-005",
+      "VAL-FCST-006"
+    ]
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-FCST-001",
+      "title": "Forecast View Page Loads with Category Groupings",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Navigate to /forecasting",
+          "expected": "Forecast table loads with Commit, Best Case, Pipeline, Upside, and Omitted section headers",
+          "observed": "Page rendered an error state: 'Error loading forecast data' with retry button; no category groups displayed"
+        },
+        {
+          "action": "Retry loading forecast data",
+          "expected": "Forecast data loads successfully",
+          "observed": "Retry returned to same error state"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/group-forecasting/VAL-FCST-001-page-error.png"
+        ],
+        "consoleErrors": "browser-console.txt shows repeated 500 resource load errors; browser-errors command returned none",
+        "network": "GET /api/forecasts?quarter=Q2&year=2026 -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"} (see api-forecasts-q2-2026.txt)"
+      },
+      "issues": "Blocked by backend DB connectivity failure preventing forecast payload retrieval."
+    },
+    {
+      "id": "VAL-FCST-002",
+      "title": "Category Totals Displayed and Accurate",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Load forecasting page and inspect category subtotals and grand total",
+          "expected": "Subtotals and grand total are visible and can be cross-checked",
+          "observed": "No forecast table or totals rendered due API error state"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/group-forecasting/VAL-FCST-002-totals-blocked-error.png"
+        ],
+        "consoleErrors": "browser-console.txt contains 500 load errors",
+        "network": "GET /api/forecasts?quarter=Q2&year=2026 -> 500 (api-forecasts-q2-2026.txt)"
+      },
+      "issues": "Blocked because forecast records are not retrievable from API."
+    },
+    {
+      "id": "VAL-FCST-003",
+      "title": "Period Selection \u2014 Quarterly",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Attempt to validate period change behavior between quarters",
+          "expected": "Quarter change updates rows and category totals",
+          "observed": "Quarter selector/table interaction unavailable because page remains in initial error state"
+        },
+        {
+          "action": "Directly call forecast API for two quarters",
+          "expected": "Quarter-specific data responses",
+          "observed": "Both Q2 and Q3 calls returned identical 500 Mongo DNS errors"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/group-forecasting/VAL-FCST-003-period-blocked-error.png"
+        ],
+        "consoleErrors": "browser-console.txt contains 500 load errors",
+        "network": "GET /api/forecasts?quarter=Q2&year=2026 -> 500 (api-forecasts-q2-2026.txt); GET /api/forecasts?quarter=Q3&year=2026 -> 500 (api-forecasts-q3-2026.txt)"
+      },
+      "issues": "Blocked by API/backend failure across quarter variants."
+    },
+    {
+      "id": "VAL-FCST-004",
+      "title": "Change Forecast Category from Forecast View",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Attempt to locate opportunity rows and inline forecast category controls",
+          "expected": "Inline category control updates row grouping and totals",
+          "observed": "No rows rendered; only error state visible"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/group-forecasting/VAL-FCST-004-category-change-blocked-error.png"
+        ],
+        "consoleErrors": "browser-console.txt contains 500 load errors",
+        "network": "GET /api/forecasts?quarter=Q2&year=2026 -> 500 (api-forecasts-q2-2026.txt)"
+      },
+      "issues": "Blocked due inability to load opportunities in forecast view, so inline update workflow could not be exercised."
+    },
+    {
+      "id": "VAL-FCST-005",
+      "title": "Forecast Table Shows Key Fields and Supports Sorting",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Check forecast table columns and amount sorting interaction",
+          "expected": "Rows show name/account/amount/close date/stage/category and amount sorting toggles asc/desc",
+          "observed": "Forecast table did not render because data request failed"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/group-forecasting/VAL-FCST-005-table-sorting-blocked-error.png"
+        ],
+        "consoleErrors": "browser-console.txt contains 500 load errors",
+        "network": "GET /api/forecasts?quarter=Q2&year=2026 -> 500 (api-forecasts-q2-2026.txt)"
+      },
+      "issues": "Blocked by forecast API failure."
+    },
+    {
+      "id": "VAL-FCST-006",
+      "title": "Forecast Empty States",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Validate empty-category and fully-empty forecast states",
+          "expected": "Category empty rows show empty messaging/$0; fully empty period shows overall empty state",
+          "observed": "Observed only transport error state ('Error loading forecast data'), not data-driven empty states"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "pipeline-forecasting/group-forecasting/VAL-FCST-006-empty-state-blocked-error.png"
+        ],
+        "consoleErrors": "browser-console.txt contains 500 load errors",
+        "network": "GET /api/forecasts?quarter=Q2&year=2026 -> 500 (api-forecasts-q2-2026.txt); POST /api/seed -> 500 (api-seed-post.txt)"
+      },
+      "issues": "Blocked because backend error prevents reaching empty-state logic that depends on successful API responses."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser network requests capture returned no entries for the page fetch during this run.",
+      "resolved": true,
+      "resolution": "Captured equivalent request/response evidence with curl against /api/forecasts and /api/seed endpoints.",
+      "affectedAssertions": [
+        "VAL-FCST-001",
+        "VAL-FCST-002",
+        "VAL-FCST-003",
+        "VAL-FCST-004",
+        "VAL-FCST-005",
+        "VAL-FCST-006"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "description": "Shared backend MongoDB DNS is unresolved in this environment, causing forecast and seed APIs to return 500 errors.",
+      "affectedAssertions": [
+        "VAL-FCST-001",
+        "VAL-FCST-002",
+        "VAL-FCST-003",
+        "VAL-FCST-004",
+        "VAL-FCST-005",
+        "VAL-FCST-006"
+      ],
+      "quickFixAttempted": "Retried forecast loading in UI and called /api/forecasts for multiple quarter params plus POST /api/seed; all failed with querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net."
+    }
+  ],
+  "summary": "Tested 6 assigned forecasting assertions; 0 passed, 0 failed, 6 blocked due backend MongoDB connectivity errors returning HTTP 500 from forecast APIs."
+}

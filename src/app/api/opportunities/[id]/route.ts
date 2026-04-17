@@ -125,6 +125,26 @@ export async function PUT(
       return Response.json({ error: errors.join(', ') }, { status: 400 });
     }
 
+    // Enforce forecast auto-rules for closed stages:
+    // Closed Won → forecastCategory must be 'Commit'
+    // Closed Lost → forecastCategory must be 'Omitted'
+    const existingOpp = await Opportunity.findById(id).lean();
+    if (!existingOpp) {
+      return Response.json(
+        { error: 'Opportunity not found' },
+        { status: 404 }
+      );
+    }
+
+    const currentStage = (existingOpp as Record<string, unknown>).stage as string;
+    if (currentStage === 'Closed Won') {
+      delete (updateBody as Record<string, unknown>).forecastCategory;
+      (updateBody as Record<string, unknown>).forecastCategory = 'Commit';
+    } else if (currentStage === 'Closed Lost') {
+      delete (updateBody as Record<string, unknown>).forecastCategory;
+      (updateBody as Record<string, unknown>).forecastCategory = 'Omitted';
+    }
+
     const opportunity = await Opportunity.findByIdAndUpdate(id, updateBody, {
       returnDocument: 'after',
       runValidators: true,

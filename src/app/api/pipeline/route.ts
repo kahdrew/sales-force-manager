@@ -84,7 +84,10 @@ export async function GET(request: NextRequest) {
     if (endDateParam) {
       const endDate = new Date(endDateParam);
       if (!isNaN(endDate.getTime())) {
-        dateFilter.$lte = endDate;
+        // Use next-day exclusive $lt so the end date is inclusive of the full day
+        const nextDay = new Date(endDate);
+        nextDay.setDate(nextDay.getDate() + 1);
+        dateFilter.$lt = nextDay;
       }
     }
 

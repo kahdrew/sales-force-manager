@@ -739,6 +739,99 @@ describe('PUT /api/opportunities/:id', () => {
     const response = await updateOpportunity(request, createContext(fakeId));
     expect(response.status).toBe(404);
   });
+
+  it('enforces forecastCategory=Commit for Closed Won opportunities regardless of client input', async () => {
+    const account = await createTestAccount();
+    const opp = await createTestOpportunity(account._id, {
+      stage: 'Closed Won',
+      probability: 100,
+      forecastCategory: 'Commit',
+    });
+
+    // Client tries to set forecastCategory to 'Pipeline'
+    const request = createRequest(`http://localhost:3100/api/opportunities/${opp._id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Updated Won Deal', forecastCategory: 'Pipeline' }),
+    });
+
+    const response = await updateOpportunity(request, createContext(opp._id.toString()));
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.name).toBe('Updated Won Deal');
+    // forecastCategory must be overridden to 'Commit'
+    expect(data.forecastCategory).toBe('Commit');
+  });
+
+  it('enforces forecastCategory=Omitted for Closed Lost opportunities regardless of client input', async () => {
+    const account = await createTestAccount();
+    const opp = await createTestOpportunity(account._id, {
+      stage: 'Closed Lost',
+      probability: 0,
+      forecastCategory: 'Omitted',
+      lossReason: 'Lost to competitor',
+    });
+
+    // Client tries to set forecastCategory to 'Best Case'
+    const request = createRequest(`http://localhost:3100/api/opportunities/${opp._id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Updated Lost Deal', forecastCategory: 'Best Case' }),
+    });
+
+    const response = await updateOpportunity(request, createContext(opp._id.toString()));
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.name).toBe('Updated Lost Deal');
+    // forecastCategory must be overridden to 'Omitted'
+    expect(data.forecastCategory).toBe('Omitted');
+  });
+
+  it('allows forecastCategory changes for open (non-closed) opportunities', async () => {
+    const account = await createTestAccount();
+    const opp = await createTestOpportunity(account._id, {
+      stage: 'Discovery',
+      probability: 15,
+      forecastCategory: 'Pipeline',
+    });
+
+    const request = createRequest(`http://localhost:3100/api/opportunities/${opp._id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ forecastCategory: 'Best Case' }),
+    });
+
+    const response = await updateOpportunity(request, createContext(opp._id.toString()));
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    // Open deal — forecastCategory should be respected
+    expect(data.forecastCategory).toBe('Best Case');
+  });
+
+  it('sets forecastCategory=Commit on Closed Won even when client omits forecastCategory', async () => {
+    const account = await createTestAccount();
+    const opp = await createTestOpportunity(account._id, {
+      stage: 'Closed Won',
+      probability: 100,
+      forecastCategory: 'Commit',
+    });
+
+    // Client updates name but sends no forecastCategory
+    const request = createRequest(`http://localhost:3100/api/opportunities/${opp._id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Renamed Won Deal' }),
+    });
+
+    const response = await updateOpportunity(request, createContext(opp._id.toString()));
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.forecastCategory).toBe('Commit');
+  });
 });
 
 // ============================================================================

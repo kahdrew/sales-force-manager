@@ -515,4 +515,66 @@ describe('GET /api/pipeline', () => {
     expect(data.pipelineAging[2].label).toBe('61-90 days');
     expect(data.pipelineAging[3].label).toBe('90+ days');
   });
+
+  it('end date filter is inclusive of the full day', async () => {
+    const account = await createTestAccount();
+
+    // Create an opportunity and backdating its createdAt to the afternoon of 2026-03-15
+    const opp = await Opportunity.create({
+      name: 'Afternoon Deal',
+      accountId: account._id,
+      amount: 100000,
+      closeDate: new Date('2026-06-01'),
+      stage: 'Discovery',
+      probability: 15,
+      owner: 'Rep A',
+      forecastCategory: 'Pipeline',
+      stageHistory: [{ fromStage: 'Discovery', toStage: 'Discovery', changedAt: new Date() }],
+    });
+    // Set createdAt to 3:30 PM on March 15 (after midnight)
+    await mongoose.connection.collection('opportunities').updateOne(
+      { _id: opp._id },
+      { $set: { createdAt: new Date('2026-03-15T15:30:00Z') } }
+    );
+
+    // Filter with endDate=2026-03-15 — the afternoon deal should be included
+    const request = createRequest(
+      'http://localhost:3100/api/pipeline?startDate=2026-03-01&endDate=2026-03-15'
+    );
+    const response = await getPipeline(request);
+    const data = await response.json();
+
+    expect(data.metrics.openDealCount).toBe(1);
+    expect(data.metrics.totalPipelineValue).toBe(100000);
+  });
+
+  it('end date filter excludes records from the next day', async () => {
+    const account = await createTestAccount();
+
+    // Create a deal created on March 16 (should be excluded when endDate=March 15)
+    const opp = await Opportunity.create({
+      name: 'Next Day Deal',
+      accountId: account._id,
+      amount: 200000,
+      closeDate: new Date('2026-06-01'),
+      stage: 'Scoping',
+      probability: 30,
+      owner: 'Rep A',
+      forecastCategory: 'Pipeline',
+      stageHistory: [{ fromStage: 'Scoping', toStage: 'Scoping', changedAt: new Date() }],
+    });
+    await mongoose.connection.collection('opportunities').updateOne(
+      { _id: opp._id },
+      { $set: { createdAt: new Date('2026-03-16T00:00:01Z') } }
+    );
+
+    const request = createRequest(
+      'http://localhost:3100/api/pipeline?startDate=2026-03-01&endDate=2026-03-15'
+    );
+    const response = await getPipeline(request);
+    const data = await response.json();
+
+    expect(data.metrics.openDealCount).toBe(0);
+    expect(data.metrics.totalPipelineValue).toBe(0);
+  });
 });
