@@ -357,6 +357,59 @@ describe('POST /api/win-loss', () => {
     expect(data.error).toContain('Primary reason is required');
   });
 
+  it('rejects lost outcome without competitor', async () => {
+    const { opportunity } = await createClosedOpportunity('Closed Lost');
+    const request = createRequest('http://localhost:3100/api/win-loss', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        opportunityId: opportunity._id.toString(),
+        outcome: 'lost',
+        primaryReason: 'Price',
+      }),
+    });
+    const response = await createWinLoss(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(data.error).toContain('Competitor is required when outcome is lost');
+  });
+
+  it('rejects lost outcome with empty competitor string', async () => {
+    const { opportunity } = await createClosedOpportunity('Closed Lost');
+    const request = createRequest('http://localhost:3100/api/win-loss', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        opportunityId: opportunity._id.toString(),
+        outcome: 'lost',
+        primaryReason: 'Price',
+        competitor: '  ',
+      }),
+    });
+    const response = await createWinLoss(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(data.error).toContain('Competitor is required when outcome is lost');
+  });
+
+  it('allows won outcome without competitor', async () => {
+    const { opportunity } = await createClosedOpportunity('Closed Won');
+    const request = createRequest('http://localhost:3100/api/win-loss', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        opportunityId: opportunity._id.toString(),
+        outcome: 'won',
+        primaryReason: 'Great product',
+      }),
+    });
+    const response = await createWinLoss(request);
+
+    expect(response.status).toBe(201);
+  });
+
   it('returns 404 for non-existent opportunity', async () => {
     const fakeId = new mongoose.Types.ObjectId().toString();
     const request = createRequest('http://localhost:3100/api/win-loss', {

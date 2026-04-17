@@ -194,6 +194,10 @@ export async function POST(request: NextRequest) {
       errors.push('Primary reason is required');
     }
 
+    if (body.outcome === 'lost' && (!body.competitor || (typeof body.competitor === 'string' && body.competitor.trim() === ''))) {
+      errors.push('Competitor is required when outcome is lost');
+    }
+
     if (errors.length > 0) {
       return Response.json({ error: errors.join(', ') }, { status: 400 });
     }

@@ -453,7 +453,10 @@ export default function CoachingFormDialog({
         nextBestAction: form.nextBestAction.trim(),
       };
 
-      if (form.opportunityId) {
+      // When editing, always send opportunityId so the server can unset it if cleared
+      if (isEditing) {
+        payload.opportunityId = form.opportunityId || null;
+      } else if (form.opportunityId) {
         payload.opportunityId = form.opportunityId;
       }
 

@@ -10,6 +10,8 @@ import {
   XCircle,
   Calendar,
   Flag,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -220,6 +222,15 @@ export default function ActionPlanTab({
       return copy;
     });
     await saveMilestones(updated);
+  }
+
+  async function handleReorderMilestone(idx: number, direction: "up" | "down") {
+    if (!plan) return;
+    const milestones = [...plan.milestones];
+    const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= milestones.length) return;
+    [milestones[idx], milestones[targetIdx]] = [milestones[targetIdx], milestones[idx]];
+    await saveMilestones(milestones);
   }
 
   async function saveMilestones(milestones: Milestone[]) {
@@ -469,61 +480,98 @@ export default function ActionPlanTab({
               {plan.milestones.map((m, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-wrap items-start gap-2 rounded-md border border-zinc-200 p-3"
+                  className="rounded-md border border-zinc-200 p-3"
                 >
-                  <div className="flex-1 min-w-[180px]">
+                  <div className="flex flex-wrap items-start gap-2">
+                    <div className="flex-1 min-w-[180px]">
+                      <Input
+                        value={m.name}
+                        onChange={(e) =>
+                          handleUpdateMilestone(idx, "name", e.target.value)
+                        }
+                        placeholder="Milestone name"
+                      />
+                    </div>
+                    <div className="w-[150px]">
+                      <input
+                        type="date"
+                        value={formatDateForInput(m.targetDate)}
+                        onChange={(e) =>
+                          handleUpdateMilestone(idx, "targetDate", e.target.value)
+                        }
+                        className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2"
+                      />
+                    </div>
+                    <div className="w-[120px]">
+                      <Select
+                        value={m.owner}
+                        onChange={(e) =>
+                          handleUpdateMilestone(idx, "owner", e.target.value)
+                        }
+                        options={MAP_MILESTONE_OWNERS.map((o) => ({
+                          value: o,
+                          label: o.charAt(0).toUpperCase() + o.slice(1),
+                        }))}
+                      />
+                    </div>
+                    <div className="w-[120px]">
+                      <Select
+                        value={m.status}
+                        onChange={(e) =>
+                          handleUpdateMilestone(idx, "status", e.target.value)
+                        }
+                        options={MAP_MILESTONE_STATUSES.map((s) => ({
+                          value: s,
+                          label: s.charAt(0).toUpperCase() + s.slice(1).replace("_", " "),
+                        }))}
+                      />
+                    </div>
+                    {/* Reorder buttons */}
+                    <div className="flex flex-col gap-0.5">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleReorderMilestone(idx, "up")}
+                        disabled={saving || idx === 0}
+                        aria-label="Move milestone up"
+                        className="h-5 w-5 p-0"
+                      >
+                        <ArrowUp className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleReorderMilestone(idx, "down")}
+                        disabled={saving || idx === plan.milestones.length - 1}
+                        aria-label="Move milestone down"
+                        className="h-5 w-5 p-0"
+                      >
+                        <ArrowDown className="h-3 w-3" />
+                      </Button>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleRemoveMilestone(idx)}
+                      disabled={saving}
+                      aria-label="Remove milestone"
+                    >
+                      <Trash2 className="h-4 w-4 text-red-500" />
+                    </Button>
+                  </div>
+                  {/* Dependencies input */}
+                  <div className="mt-2">
                     <Input
-                      value={m.name}
+                      value={m.dependencies}
                       onChange={(e) =>
-                        handleUpdateMilestone(idx, "name", e.target.value)
+                        handleUpdateMilestone(idx, "dependencies", e.target.value)
                       }
-                      placeholder="Milestone name"
+                      placeholder="Dependencies (e.g., 'Legal review complete')"
                     />
                   </div>
-                  <div className="w-[150px]">
-                    <input
-                      type="date"
-                      value={formatDateForInput(m.targetDate)}
-                      onChange={(e) =>
-                        handleUpdateMilestone(idx, "targetDate", e.target.value)
-                      }
-                      className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2"
-                    />
-                  </div>
-                  <div className="w-[120px]">
-                    <Select
-                      value={m.owner}
-                      onChange={(e) =>
-                        handleUpdateMilestone(idx, "owner", e.target.value)
-                      }
-                      options={MAP_MILESTONE_OWNERS.map((o) => ({
-                        value: o,
-                        label: o.charAt(0).toUpperCase() + o.slice(1),
-                      }))}
-                    />
-                  </div>
-                  <div className="w-[120px]">
-                    <Select
-                      value={m.status}
-                      onChange={(e) =>
-                        handleUpdateMilestone(idx, "status", e.target.value)
-                      }
-                      options={MAP_MILESTONE_STATUSES.map((s) => ({
-                        value: s,
-                        label: s.charAt(0).toUpperCase() + s.slice(1).replace("_", " "),
-                      }))}
-                    />
-                  </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleRemoveMilestone(idx)}
-                    disabled={saving}
-                    aria-label="Remove milestone"
-                  >
-                    <Trash2 className="h-4 w-4 text-red-500" />
-                  </Button>
                 </div>
               ))}
             </div>

@@ -48,6 +48,7 @@ interface WinLossFormErrors {
   opportunityId?: string;
   outcome?: string;
   primaryReason?: string;
+  competitor?: string;
 }
 
 export type WinLossLike = {
@@ -290,6 +291,10 @@ export default function WinLossFormDialog({
 
     if (!form.primaryReason.trim()) {
       newErrors.primaryReason = "Primary reason is required";
+    }
+
+    if (form.outcome === "lost" && !form.competitor.trim()) {
+      newErrors.competitor = "Competitor is required when outcome is lost";
     }
 
     setErrors(newErrors);
@@ -545,6 +550,7 @@ export default function WinLossFormDialog({
                     ? "Who did you lose to?"
                     : "Competitor (optional)"
                 }
+                error={errors.competitor}
               />
             </div>
 

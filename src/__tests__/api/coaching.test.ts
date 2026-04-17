@@ -583,6 +583,54 @@ describe('PUT /api/coaching/:id', () => {
     expect(response.status).toBe(400);
     expect(data.error).toBeDefined();
   });
+
+  it('clears opportunityId when null is sent in PUT payload', async () => {
+    const { opportunity } = await createTestOpportunity();
+    const session = await CoachingSession.create({
+      ...validCoachingSession,
+      opportunityId: opportunity._id,
+    });
+
+    // Verify opportunityId is set initially
+    const before = await CoachingSession.findById(session._id).lean();
+    expect(before!.opportunityId).toBeDefined();
+
+    // Send null to clear it
+    const request = createRequest(`http://localhost:3100/api/coaching/${session._id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ opportunityId: null, nextBestAction: 'Updated' }),
+    });
+    const response = await updateCoaching(request, createContext(session._id.toString()));
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.opportunityId).toBeUndefined();
+    expect(data.nextBestAction).toBe('Updated');
+
+    // Verify in the database
+    const after = await CoachingSession.findById(session._id).lean();
+    expect(after!.opportunityId).toBeUndefined();
+  });
+
+  it('clears opportunityId when empty string is sent in PUT payload', async () => {
+    const { opportunity } = await createTestOpportunity();
+    const session = await CoachingSession.create({
+      ...validCoachingSession,
+      opportunityId: opportunity._id,
+    });
+
+    const request = createRequest(`http://localhost:3100/api/coaching/${session._id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ opportunityId: '' }),
+    });
+    const response = await updateCoaching(request, createContext(session._id.toString()));
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.opportunityId).toBeUndefined();
+  });
 });
 
 describe('DELETE /api/coaching/:id', () => {

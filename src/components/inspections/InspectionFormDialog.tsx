@@ -578,6 +578,8 @@ export default function InspectionFormDialog({
                             opportunitySearch: opp.name,
                           }));
                           setShowOpportunityDropdown(false);
+                          // Fetch MEDDPICC state for the selected opportunity and pre-populate checkboxes
+                          fetchMeddpiccRef(opp._id);
                         }}
                         className="w-full px-3 py-2 text-left text-sm text-zinc-900 hover:bg-zinc-100"
                       >

@@ -68,7 +68,18 @@ export async function PUT(
       }
     }
 
-    const session = await CoachingSession.findByIdAndUpdate(id, body, {
+    // Handle clearing the opportunityId: if explicitly set to null or empty string, unset it
+    const updateOps: Record<string, unknown> = {};
+    if (body.opportunityId === null || body.opportunityId === '') {
+      const rest = Object.fromEntries(
+        Object.entries(body).filter(([key]) => key !== 'opportunityId')
+      );
+      Object.assign(updateOps, { $set: rest, $unset: { opportunityId: 1 } });
+    } else {
+      updateOps.$set = body;
+    }
+
+    const session = await CoachingSession.findByIdAndUpdate(id, updateOps, {
       returnDocument: 'after',
       runValidators: true,
     }).lean();
