@@ -1,0 +1,225 @@
+{
+  "groupId": "group-1-foundation-accounts-list",
+  "testedAt": "2026-04-17T03:39:43Z",
+  "isolation": {
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067",
+    "evidenceDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067/evidence/accounts-contacts/group-1-foundation-accounts-list",
+    "browserSession": "g1-found-accounts",
+    "boundary": "localhost only, assigned assertions only"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-FOUND-006",
+      "title": "Loading States Display During Data Fetch",
+      "status": "blocked",
+      "reason": "Accounts data requests returned 500 immediately, so successful data render path (loading state disappears after render) could not be validated.",
+      "steps": [
+        {
+          "action": "Navigate to /accounts",
+          "expected": "Loading indicator appears while fetching then disappears when data renders",
+          "observed": "Page shows API error state with Retry; loading transition could not be reliably observed to completion"
+        },
+        {
+          "action": "Click Retry and capture immediate state",
+          "expected": "Transient loading indicator then rendered data",
+          "observed": "Returned to same error state due backend failure"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-FOUND-006-loading-state-attempt.png",
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-FOUND-006-loading-state-after-nav.png"
+        ],
+        "consoleErrors": "Failed to load resource: 500 (Internal Server Error) on accounts load",
+        "network": "GET /api/accounts?sortBy=name&sortOrder=asc&page=1&limit=10 -> 500 ({\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"})"
+      },
+      "issues": "Backend data fetch prerequisite failed."
+    },
+    {
+      "id": "VAL-FOUND-007",
+      "title": "Error States Display Appropriately",
+      "status": "pass",
+      "reason": "User-friendly API error state with Retry was shown, and invalid route rendered a proper 404 page without crashing.",
+      "steps": [
+        {
+          "action": "Open /accounts with failing backend",
+          "expected": "User-friendly error state with retry option",
+          "observed": "Displayed \"Failed to load accounts\", \"Failed to fetch accounts\", and Retry button"
+        },
+        {
+          "action": "Open /nonexistent-page",
+          "expected": "Proper 404 page",
+          "observed": "Displayed \"404 — Page Not Found\" with \"Back to Dashboard\" link"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-FOUND-007-api-error-retry.png",
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-FOUND-007-404-page.png"
+        ],
+        "consoleErrors": "500 resource error on /accounts flow; 404 resource error on invalid route; no raw stack trace shown in UI",
+        "network": "GET /api/accounts?sortBy=name&sortOrder=asc&page=1&limit=10 -> 500; GET /nonexistent-page -> 404 page response"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-FOUND-008",
+      "title": "Seed Data Populates on First Run",
+      "status": "blocked",
+      "reason": "Seed endpoint and key list APIs failed due unresolved MongoDB host, preventing seeded dataset validation.",
+      "steps": [
+        {
+          "action": "Check Accounts, Contacts, Opportunities list pages",
+          "expected": "Pre-populated seed entries with cross-entity associations",
+          "observed": "Accounts showed fetch error; Contacts and Opportunities showed empty states"
+        },
+        {
+          "action": "Call seed endpoint",
+          "expected": "Seed operation succeeds",
+          "observed": "POST /api/seed returned 500"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-FOUND-008-accounts-list-error.png",
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-FOUND-008-contacts-list-error.png",
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-FOUND-008-opportunities-list-empty.png"
+        ],
+        "consoleErrors": "500 resource errors observed on Accounts/Contacts data fetches",
+        "network": "POST /api/seed -> 500 ({\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}); GET /api/accounts -> 500; GET /api/contacts -> 500"
+      },
+      "issues": "Database connectivity prerequisite missing in this environment."
+    },
+    {
+      "id": "VAL-ACCT-001",
+      "title": "Account List Page Renders",
+      "status": "blocked",
+      "reason": "Accounts API returned 500, so required table headers/data rows did not render.",
+      "steps": [
+        {
+          "action": "Navigate to /accounts",
+          "expected": "Accounts heading with table columns and data rows",
+          "observed": "Heading rendered, but page showed fetch error and Retry button instead of table"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-ACCT-001-accounts-page-error-state.png"
+        ],
+        "consoleErrors": "Failed to load resource: 500 (Internal Server Error)",
+        "network": "GET /api/accounts?sortBy=name&sortOrder=asc&page=1&limit=10 -> 500"
+      },
+      "issues": "Cannot verify table column/row rendering until backend data fetch succeeds."
+    },
+    {
+      "id": "VAL-ACCT-002",
+      "title": "Account Search Works Correctly",
+      "status": "blocked",
+      "reason": "Search behavior against account rows could not be validated because account data/table were unavailable from API failure.",
+      "steps": [
+        {
+          "action": "Enter 'acme', 'ACME', and non-existent query in search box; then clear search",
+          "expected": "Case-insensitive filtering, empty-state for no results, and full-list restore",
+          "observed": "Search input accepted text, but no account table/results were present due fetch error state"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-ACCT-002-search-acme-blocked.png",
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-ACCT-002-search-ACME-blocked.png",
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-ACCT-002-search-empty-blocked.png",
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-ACCT-002-search-cleared-blocked.png"
+        ],
+        "consoleErrors": "Failed to load resource: 500 (Internal Server Error)",
+        "network": "GET /api/accounts?sortBy=name&sortOrder=asc&page=1&limit=10 -> 500"
+      },
+      "issues": "Search result validation blocked by missing account dataset."
+    },
+    {
+      "id": "VAL-ACCT-003",
+      "title": "Filter Accounts by Segment, ICP Tier, and Industry",
+      "status": "blocked",
+      "reason": "Filter controls were present, but underlying account list data failed to load, preventing filter-result verification.",
+      "steps": [
+        {
+          "action": "Apply Segment=Enterprise, Tier=Tier 1, Industry=Technology, then combine with search",
+          "expected": "AND-combined filtered result set",
+          "observed": "Filter controls changed state, but list remained unavailable due backend fetch error"
+        },
+        {
+          "action": "Use Clear Filters",
+          "expected": "Restore unfiltered list",
+          "observed": "Filter state reset, but no list could be validated"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-ACCT-003-filter-segment-blocked.png",
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-ACCT-003-filter-segment-tier-blocked.png",
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-ACCT-003-filter-combined-search-blocked.png",
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-ACCT-003-clear-all-blocked.png"
+        ],
+        "consoleErrors": "Failed to load resource: 500 (Internal Server Error)",
+        "network": "GET /api/accounts?sortBy=name&sortOrder=asc&page=1&limit=10 -> 500"
+      },
+      "issues": "Filter correctness cannot be asserted without loaded rows."
+    },
+    {
+      "id": "VAL-ACCT-004",
+      "title": "Sort Accounts by Column Headers",
+      "status": "blocked",
+      "reason": "No table rendered (th count=0), so column sort interactions and indicators could not be tested.",
+      "steps": [
+        {
+          "action": "Inspect Accounts list for sortable headers",
+          "expected": "Name/ARR/Employee Count headers available for asc/desc sort",
+          "observed": "No table present; sortable headers unavailable due API error state"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-1-foundation-accounts-list/VAL-ACCT-004-sort-unavailable-blocked.png"
+        ],
+        "consoleErrors": "Failed to load resource: 500 (Internal Server Error)",
+        "network": "GET /api/accounts?sortBy=name&sortOrder=asc&page=1&limit=10 -> 500; DOM check: table=0, th=0"
+      },
+      "issues": "Sorting behavior blocked by absent table data."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser get text body includes large Next.js hydration script text, requiring manual extraction of relevant visible UI text.",
+      "resolved": true,
+      "resolution": "Used screenshots plus focused observed text and API checks (curl) for validation evidence.",
+      "affectedAssertions": [
+        "VAL-FOUND-006",
+        "VAL-FOUND-007",
+        "VAL-FOUND-008",
+        "VAL-ACCT-001",
+        "VAL-ACCT-002",
+        "VAL-ACCT-003",
+        "VAL-ACCT-004"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "description": "Database connectivity failure: unresolved MongoDB host for configured URI caused backend API failures.",
+      "affectedAssertions": [
+        "VAL-FOUND-006",
+        "VAL-FOUND-008",
+        "VAL-ACCT-001",
+        "VAL-ACCT-002",
+        "VAL-ACCT-003",
+        "VAL-ACCT-004"
+      ],
+      "quickFixAttempted": "Retried via UI Retry button and direct API calls; POST /api/seed and GET /api/accounts|contacts remained failing with querySrv ENOTFOUND."
+    }
+  ],
+  "summary": "Tested 7 assertions: 1 passed (VAL-FOUND-007), 6 blocked due backend/database prerequisite failures preventing account/seed-data validations."
+}

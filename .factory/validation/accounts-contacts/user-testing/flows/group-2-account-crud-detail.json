@@ -1,0 +1,255 @@
+{
+  "groupId": "group-2-account-crud-detail",
+  "testedAt": "2026-04-17T03:40:19Z",
+  "isolation": {
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067",
+    "browserSession": "group2-account-crud-detail",
+    "evidenceDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067/evidence/accounts-contacts/group-2-account-crud-detail"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-ACCT-005",
+      "title": "Create Account — Form with All Fields",
+      "status": "pass",
+      "reason": "New Account opens a create form with all specified controls, including required dropdowns and products-owned input/add flow.",
+      "steps": [
+        {
+          "action": "Open /accounts and click New Account",
+          "expected": "Create form opens",
+          "observed": "Create modal opened on /accounts"
+        },
+        {
+          "action": "Inspect form fields",
+          "expected": "Name, industry, employee count, ARR, ICP tier, segment, territory, products owned, expansion potential",
+          "observed": "All listed fields/controls were present"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-2-account-crud-detail/VAL-ACCT-005-create-form-all-fields.png"
+        ],
+        "consoleErrors": "Failed to load resource: 500 (accounts list fetch in background)",
+        "network": "GET /api/accounts -> 500"
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-ACCT-006",
+      "title": "Create Account — Successful Submission",
+      "status": "blocked",
+      "reason": "Account create/list APIs are returning 500 due unresolved MongoDB host, so successful create persistence/list verification is not possible.",
+      "steps": [
+        {
+          "action": "Fill all account fields and submit",
+          "expected": "Account created and shown in list",
+          "observed": "Form stayed open; no success state; list remained unavailable"
+        },
+        {
+          "action": "Click Cancel",
+          "expected": "Discard changes and return to list",
+          "observed": "Modal closed and returned to accounts page"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-2-account-crud-detail/VAL-ACCT-006-filled-form-before-submit.png",
+          "accounts-contacts/group-2-account-crud-detail/VAL-ACCT-006-submit-attempt-no-success.png",
+          "accounts-contacts/group-2-account-crud-detail/VAL-ACCT-006-cancel-returns-to-list.png"
+        ],
+        "consoleErrors": "Failed to load resource: 500 (Internal Server Error)",
+        "network": "POST /api/accounts -> 500; GET /api/accounts -> 500"
+      },
+      "issues": "Blocked by backend database connectivity (querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net)."
+    },
+    {
+      "id": "VAL-ACCT-007",
+      "title": "Create Account — Field Validation",
+      "status": "fail",
+      "reason": "Required-field inline errors were not shown, and negative numeric values were accepted in inputs without visible validation messaging.",
+      "steps": [
+        {
+          "action": "Submit create form with required fields empty",
+          "expected": "Inline validation errors for name/industry/segment",
+          "observed": "No inline error text observed in the form UI"
+        },
+        {
+          "action": "Enter negative employee count/ARR and submit",
+          "expected": "Negative values rejected with validation messages",
+          "observed": "Negative values remained in fields and no inline validation message was shown"
+        },
+        {
+          "action": "Try non-numeric text in number fields",
+          "expected": "Rejected with clear validation",
+          "observed": "Browser number inputs prevented typing non-numeric text"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-2-account-crud-detail/VAL-ACCT-007-empty-required-submit.png",
+          "accounts-contacts/group-2-account-crud-detail/VAL-ACCT-007-negative-values-entered.png",
+          "accounts-contacts/group-2-account-crud-detail/VAL-ACCT-007-submit-negative-no-inline-errors.png"
+        ],
+        "consoleErrors": "Failed to load resource: 500 (Internal Server Error)",
+        "network": "POST /api/accounts -> 500"
+      },
+      "issues": "Validation behavior does not match contract requirement for inline required/negative-value error messaging."
+    },
+    {
+      "id": "VAL-ACCT-008",
+      "title": "Edit Account — Pre-Populated Form Saves Changes",
+      "status": "blocked",
+      "reason": "No loadable account record is available for edit flow validation because accounts API fails with 500.",
+      "steps": [
+        {
+          "action": "Load accounts list and locate editable account",
+          "expected": "Rows with Edit action",
+          "observed": "Accounts page showed fetch failure with Retry"
+        },
+        {
+          "action": "Attempt API-level edit check",
+          "expected": "Update endpoint reachable for an account",
+          "observed": "PUT returned 500 due DB resolution error"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-2-account-crud-detail/VAL-ACCT-008-edit-blocked-accounts-load-error.png"
+        ],
+        "consoleErrors": "Failed to load resource: 500 (Internal Server Error)",
+        "network": "GET /api/accounts -> 500; PUT /api/accounts/507f1f77bcf86cd799439011 -> 500"
+      },
+      "issues": "Blocked by backend database connectivity."
+    },
+    {
+      "id": "VAL-ACCT-009",
+      "title": "Delete Account with Confirmation and Cascade Warning",
+      "status": "blocked",
+      "reason": "Delete UI flow cannot be reached without loadable accounts, and delete endpoint is returning 500.",
+      "steps": [
+        {
+          "action": "Load accounts list and locate Delete action",
+          "expected": "Account rows with delete controls",
+          "observed": "Accounts fetch failed; no rows/actions available"
+        },
+        {
+          "action": "Attempt API-level delete check",
+          "expected": "Delete endpoint reachable",
+          "observed": "DELETE returned 500 due DB resolution error"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-2-account-crud-detail/VAL-ACCT-009-delete-blocked-accounts-load-error.png"
+        ],
+        "consoleErrors": "Failed to load resource: 500 (Internal Server Error)",
+        "network": "GET /api/accounts -> 500; DELETE /api/accounts/507f1f77bcf86cd799439011 -> 500"
+      },
+      "issues": "Blocked by backend database connectivity."
+    },
+    {
+      "id": "VAL-ACCT-010",
+      "title": "Account Detail Page — All Info and Associations",
+      "status": "blocked",
+      "reason": "Account detail cannot be validated because account fetch fails with DB resolution error.",
+      "steps": [
+        {
+          "action": "Open account detail route (/accounts/507f1f77bcf86cd799439011)",
+          "expected": "Detail view with attributes, contacts/opportunities links, activity timeline",
+          "observed": "Error state shown: account couldn't be loaded; back button only"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-2-account-crud-detail/VAL-ACCT-010-detail-route-blocked.png"
+        ],
+        "consoleErrors": "Failed to load resource: 500 (Internal Server Error)",
+        "network": "GET /api/accounts/507f1f77bcf86cd799439011 -> 500"
+      },
+      "issues": "Blocked by backend database connectivity."
+    },
+    {
+      "id": "VAL-ACCT-011",
+      "title": "Account Detail Page — Empty States for Associations",
+      "status": "blocked",
+      "reason": "Cannot reach a valid account detail page to verify empty association states because detail fetch fails.",
+      "steps": [
+        {
+          "action": "Navigate to account detail",
+          "expected": "Contacts/opportunities sections with empty-state messages",
+          "observed": "Error state ('couldn't be loaded') instead of associations sections"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-2-account-crud-detail/VAL-ACCT-011-empty-associations-blocked-no-load.png"
+        ],
+        "consoleErrors": "Failed to load resource: 500 (Internal Server Error)",
+        "network": "GET /api/accounts/507f1f77bcf86cd799439011 -> 500"
+      },
+      "issues": "Blocked by backend database connectivity."
+    },
+    {
+      "id": "VAL-ACCT-012",
+      "title": "Account — Edge Cases and Boundary Values",
+      "status": "blocked",
+      "reason": "Boundary-value persistence/list pagination scenarios cannot be validated while accounts endpoints return 500.",
+      "steps": [
+        {
+          "action": "Load accounts list for empty-state/pagination checks",
+          "expected": "List or empty-state UI available for boundary testing",
+          "observed": "Fetch failure state shown"
+        },
+        {
+          "action": "Attempt create/list API interactions for boundary records",
+          "expected": "Persist boundary values and verify formatting",
+          "observed": "GET/POST APIs returned 500"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-2-account-crud-detail/VAL-ACCT-012-edge-cases-blocked-load-error.png"
+        ],
+        "consoleErrors": "Failed to load resource: 500 (Internal Server Error)",
+        "network": "GET /api/accounts -> 500; POST /api/accounts -> 500"
+      },
+      "issues": "Blocked by backend database connectivity."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser network request log returned 'No requests captured' during this session.",
+      "resolved": true,
+      "resolution": "Used direct curl calls to localhost API endpoints to capture request/response status evidence.",
+      "affectedAssertions": [
+        "VAL-ACCT-005",
+        "VAL-ACCT-006",
+        "VAL-ACCT-007",
+        "VAL-ACCT-008",
+        "VAL-ACCT-009",
+        "VAL-ACCT-010",
+        "VAL-ACCT-011",
+        "VAL-ACCT-012"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "description": "MongoDB host in configured URI is not resolvable in this environment; account API requests fail with querySrv ENOTFOUND.",
+      "affectedAssertions": [
+        "VAL-ACCT-006",
+        "VAL-ACCT-008",
+        "VAL-ACCT-009",
+        "VAL-ACCT-010",
+        "VAL-ACCT-011",
+        "VAL-ACCT-012"
+      ],
+      "quickFixAttempted": "Retried UI actions (Reload/Retry/Submit) and verified with direct curl GET/POST/PUT/DELETE calls; all returned 500 with same DB resolution error."
+    }
+  ],
+  "summary": "Tested 8 assertions: 1 passed (VAL-ACCT-005), 1 failed (VAL-ACCT-007), and 6 blocked (VAL-ACCT-006, VAL-ACCT-008 through VAL-ACCT-012) due backend DB connectivity failures."
+}

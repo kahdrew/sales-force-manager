@@ -40,6 +40,8 @@ Testing surface, required testing skills/tools, and resource cost classification
 - Seed data should be loaded before testing to provide realistic data
 - Dev server must be running before agent-browser can validate
 - Sidebar labels may appear in both desktop/mobile nav DOM variants; prefer sidebar-scoped selectors in automation to avoid strict-mode duplicate match errors.
+- In some agent-browser runs, network capture may return no requests; use `curl` to record endpoint status/evidence when this occurs.
+- Contacts list can render multiple "Clear Filters" controls in empty/filter states; prefer targeted selectors (control-region scoped) to avoid ambiguous clicks.
 
 ## Flow Validator Guidance: agent-browser
 

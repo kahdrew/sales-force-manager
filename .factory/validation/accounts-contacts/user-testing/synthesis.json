@@ -1,0 +1,137 @@
+{
+  "milestone": "accounts-contacts",
+  "round": 1,
+  "status": "fail",
+  "assertionsSummary": {
+    "total": 27,
+    "passed": 2,
+    "failed": 1,
+    "blocked": 24
+  },
+  "passedAssertions": [
+    "VAL-ACCT-005",
+    "VAL-FOUND-007"
+  ],
+  "failedAssertions": [
+    {
+      "id": "VAL-ACCT-007",
+      "reason": "Required-field inline errors were not shown, and negative numeric values were accepted in inputs without visible validation messaging."
+    }
+  ],
+  "blockedAssertions": [
+    {
+      "id": "VAL-ACCT-001",
+      "blockedBy": "Accounts API returned 500, so required table headers/data rows did not render."
+    },
+    {
+      "id": "VAL-ACCT-002",
+      "blockedBy": "Search behavior against account rows could not be validated because account data/table were unavailable from API failure."
+    },
+    {
+      "id": "VAL-ACCT-003",
+      "blockedBy": "Filter controls were present, but underlying account list data failed to load, preventing filter-result verification."
+    },
+    {
+      "id": "VAL-ACCT-004",
+      "blockedBy": "No table rendered (th count=0), so column sort interactions and indicators could not be tested."
+    },
+    {
+      "id": "VAL-ACCT-006",
+      "blockedBy": "Account create/list APIs are returning 500 due unresolved MongoDB host, so successful create persistence/list verification is not possible."
+    },
+    {
+      "id": "VAL-ACCT-008",
+      "blockedBy": "No loadable account record is available for edit flow validation because accounts API fails with 500."
+    },
+    {
+      "id": "VAL-ACCT-009",
+      "blockedBy": "Delete UI flow cannot be reached without loadable accounts, and delete endpoint is returning 500."
+    },
+    {
+      "id": "VAL-ACCT-010",
+      "blockedBy": "Account detail cannot be validated because account fetch fails with DB resolution error."
+    },
+    {
+      "id": "VAL-ACCT-011",
+      "blockedBy": "Cannot reach a valid account detail page to verify empty association states because detail fetch fails."
+    },
+    {
+      "id": "VAL-ACCT-012",
+      "blockedBy": "Boundary-value persistence/list pagination scenarios cannot be validated while accounts endpoints return 500."
+    },
+    {
+      "id": "VAL-CONT-001",
+      "blockedBy": "Contacts page shell renders, but data endpoint is unavailable (GET /api/contacts -> 500), preventing validation of table columns/data rows behavior."
+    },
+    {
+      "id": "VAL-CONT-002",
+      "blockedBy": "Search UI is interactive, but no persisted contacts are available (GET /api/contacts -> 500), so name/email positive-match behavior cannot be validated."
+    },
+    {
+      "id": "VAL-CONT-003",
+      "blockedBy": "Engagement and relationship filters can be toggled and cleared, but filtering correctness cannot be validated without records; account filter options are unavailable due backend/data outage."
+    },
+    {
+      "id": "VAL-CONT-004",
+      "blockedBy": "Form fields are present and cancel behavior works, but successful submission cannot be completed because account association is required while account data is unavailable (API 500)."
+    },
+    {
+      "id": "VAL-CONT-005",
+      "blockedBy": "Required name/email and invalid-email rejection were observed; phone accepted multiple formats. Duplicate-email handling could not be validated because baseline creation is blocked by backend/account prerequisite failure."
+    },
+    {
+      "id": "VAL-CONT-006",
+      "blockedBy": "No contacts could be created/loaded due API 500, so edit flow (pre-population, reassociation, engagement update, cancel, edit validation) was not reachable."
+    },
+    {
+      "id": "VAL-CONT-007",
+      "blockedBy": "No contacts were available to delete, and prerequisite account/contact creation was blocked by API 500 errors (MongoDB URI resolution failure)."
+    },
+    {
+      "id": "VAL-CONT-008",
+      "blockedBy": "Could not access a real contact detail record because contact retrieval failed with backend 500 errors."
+    },
+    {
+      "id": "VAL-CONT-009",
+      "blockedBy": "Account/contact datasets required for multi-threading scenarios (multiple/single/zero contacts) were unavailable due API 500 failures."
+    },
+    {
+      "id": "VAL-CONT-010",
+      "blockedBy": "No contact rows were available to validate badge colors/relationship indicators, and contact creation prerequisites were blocked."
+    },
+    {
+      "id": "VAL-CONT-011",
+      "blockedBy": "Could not validate sort/pagination behavior against contact data because list data did not load and remained empty under API failures."
+    },
+    {
+      "id": "VAL-CONT-012",
+      "blockedBy": "Empty contact list state was observable, but full assertion requires persisted/displayed special-character and long-email contacts; these could not be created due account/contact backend failures."
+    },
+    {
+      "id": "VAL-FOUND-006",
+      "blockedBy": "Accounts data requests returned 500 immediately, so successful data render path (loading state disappears after render) could not be validated."
+    },
+    {
+      "id": "VAL-FOUND-008",
+      "blockedBy": "Seed endpoint and key list APIs failed due unresolved MongoDB host, preventing seeded dataset validation."
+    }
+  ],
+  "appliedUpdates": [
+    {
+      "target": "user-testing.md",
+      "description": "Added notes for agent-browser network-capture fallback to curl and ambiguous Clear Filters selector handling in empty/filter states.",
+      "source": "flow-report"
+    }
+  ],
+  "previousRound": null,
+  "flowReports": [
+    ".factory/validation/accounts-contacts/user-testing/flows/group-1-foundation-accounts-list.json",
+    ".factory/validation/accounts-contacts/user-testing/flows/group-2-account-crud-detail.json",
+    ".factory/validation/accounts-contacts/user-testing/flows/group-3-contact-list-create.json",
+    ".factory/validation/accounts-contacts/user-testing/flows/group-4-contact-detail-edge.json"
+  ],
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ]
+}

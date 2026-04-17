@@ -1,0 +1,202 @@
+{
+  "groupId": "group-4-contact-detail-edge",
+  "testedAt": "2026-04-17T03:39:02Z",
+  "isolation": {
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067",
+    "browserSession": "g4-contact-detail-edge",
+    "assignedAssertions": [
+      "VAL-CONT-007",
+      "VAL-CONT-008",
+      "VAL-CONT-009",
+      "VAL-CONT-010",
+      "VAL-CONT-011",
+      "VAL-CONT-012"
+    ]
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-CONT-007",
+      "title": "Delete Contact with Confirmation",
+      "status": "blocked",
+      "reason": "No contacts were available to delete, and prerequisite account/contact creation was blocked by API 500 errors (MongoDB URI resolution failure).",
+      "steps": [
+        {
+          "action": "Open Contacts list and check for existing rows",
+          "expected": "At least one contact available for delete flow",
+          "observed": "Empty state shown: \"No contacts yet\"."
+        },
+        {
+          "action": "Attempt to create prerequisite account/contact data via UI",
+          "expected": "Create account then create contact to run delete confirmation/cancel checks",
+          "observed": "Account/contact API paths returned 500; contact form also required account selection, but no accounts were loadable."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-4-contact-detail-edge/contacts-list-empty-state.png",
+          "accounts-contacts/group-4-contact-detail-edge/account-create-attempt-failed.png",
+          "accounts-contacts/group-4-contact-detail-edge/contact-new-modal.png",
+          "accounts-contacts/group-4-contact-detail-edge/contact-create-attempt-specialchar-longemail.png"
+        ],
+        "consoleErrors": "Observed: \"Failed to load resource: the server responded with a status of 500 (Internal Server Error)\" on contacts/accounts flows.",
+        "network": "UI requests observed: GET /api/contacts?... and POST /api/accounts. Curl verification: GET /api/contacts?... -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}; GET /api/accounts?... -> 500 with same error."
+      },
+      "issues": "Blocked by backend data prerequisite failure."
+    },
+    {
+      "id": "VAL-CONT-008",
+      "title": "Contact Detail Page — All Info and Navigation",
+      "status": "blocked",
+      "reason": "Could not access a real contact detail record because contact retrieval failed with backend 500 errors.",
+      "steps": [
+        {
+          "action": "Navigate to a contact detail URL",
+          "expected": "Detail page with full attributes, clickable account link, mailto and tel links",
+          "observed": "Error state: \"querySrv ENOTFOUND...\" and message that contact could not be loaded."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-4-contact-detail-edge/contact-detail-blocked.png"
+        ],
+        "consoleErrors": "500 resource load errors observed during contact page/data fetches.",
+        "network": "UI requests observed: GET /api/contacts/does-not-exist (retries visible). Curl verification: GET /api/contacts?... -> 500 ENOTFOUND."
+      },
+      "issues": "Blocked by contact API/backend connectivity failure."
+    },
+    {
+      "id": "VAL-CONT-009",
+      "title": "Multi-Threading Visualization",
+      "status": "blocked",
+      "reason": "Account/contact datasets required for multi-threading scenarios (multiple/single/zero contacts) were unavailable due API 500 failures.",
+      "steps": [
+        {
+          "action": "Attempt to load account list/detail to validate contact threading visuals",
+          "expected": "Account detail sections with contact engagement color differentiation",
+          "observed": "Account API failed and account detail showed backend error state."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-4-contact-detail-edge/account-new-modal-prereq-check.png",
+          "accounts-contacts/group-4-contact-detail-edge/account-detail-blocked.png"
+        ],
+        "consoleErrors": "500 resource load errors observed on account flows.",
+        "network": "UI requests observed: GET /api/accounts?... and GET /api/accounts/does-not-exist. Curl verification: GET /api/accounts?... -> 500 ENOTFOUND."
+      },
+      "issues": "Blocked by inability to load/create accounts and associated contacts."
+    },
+    {
+      "id": "VAL-CONT-010",
+      "title": "Contact List — Engagement Level and Relationship Badges",
+      "status": "blocked",
+      "reason": "No contact rows were available to validate badge colors/relationship indicators, and contact creation prerequisites were blocked.",
+      "steps": [
+        {
+          "action": "Open Contacts list and inspect rows/badges",
+          "expected": "Rows with Champion/Supporter/Neutral/Blocker badges and relationship indicators",
+          "observed": "Empty state only; no contact rows."
+        },
+        {
+          "action": "Attempt prerequisite data setup",
+          "expected": "Create contacts with varied engagement levels",
+          "observed": "Blocked by account/contact API 500 errors."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-4-contact-detail-edge/contacts-list-empty-state.png",
+          "accounts-contacts/group-4-contact-detail-edge/contact-new-modal.png",
+          "accounts-contacts/group-4-contact-detail-edge/account-create-attempt-failed.png"
+        ],
+        "consoleErrors": "500 resource load errors observed on contacts/accounts flows.",
+        "network": "UI requests observed: GET /api/contacts?...; Curl verification: GET /api/contacts?... -> 500 ENOTFOUND."
+      },
+      "issues": "Blocked by unavailable contact dataset."
+    },
+    {
+      "id": "VAL-CONT-011",
+      "title": "Contact List — Sort and Pagination",
+      "status": "blocked",
+      "reason": "Could not validate sort/pagination behavior against contact data because list data did not load and remained empty under API failures.",
+      "steps": [
+        {
+          "action": "Open Contacts list and check sorting/pagination behavior",
+          "expected": "Sortable list with pagination/infinite scroll under larger datasets",
+          "observed": "Only empty state rendered; no dataset to validate sorting or page transitions."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-4-contact-detail-edge/contacts-list-empty-state.png"
+        ],
+        "consoleErrors": "500 resource load errors observed while contacts list fetched data.",
+        "network": "UI requests observed: GET /api/contacts?...; Curl verification: GET /api/contacts?... -> 500 ENOTFOUND."
+      },
+      "issues": "Blocked by contacts API/data prerequisite failure."
+    },
+    {
+      "id": "VAL-CONT-012",
+      "title": "Contact — Edge Cases",
+      "status": "blocked",
+      "reason": "Empty contact list state was observable, but full assertion requires persisted/displayed special-character and long-email contacts; these could not be created due account/contact backend failures.",
+      "steps": [
+        {
+          "action": "Verify contact list empty-state behavior",
+          "expected": "Contextual empty state with create CTA",
+          "observed": "Observed: \"No contacts yet\" with \"Create Contact\" CTA."
+        },
+        {
+          "action": "Attempt to create special-character/long-email contact via modal",
+          "expected": "Persist and display edge-case values for rendering checks",
+          "observed": "Form blocked on required account selection; account/contact API requests failed with backend errors."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-4-contact-detail-edge/contacts-list-empty-state.png",
+          "accounts-contacts/group-4-contact-detail-edge/contact-create-attempt-specialchar-longemail.png",
+          "accounts-contacts/group-4-contact-detail-edge/account-create-attempt-failed.png"
+        ],
+        "consoleErrors": "500 resource load errors observed during prerequisite account/contact fetches.",
+        "network": "UI requests observed: GET /api/contacts?... and POST /api/accounts. Curl verification: GET /api/contacts?... -> 500 ENOTFOUND; GET /api/accounts?... -> 500 ENOTFOUND."
+      },
+      "issues": "Partially observable (empty state) but assertion blocked overall due inability to create/load edge-case records."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Contact creation modal requires an account selection; with accounts API failing, contact setup cannot proceed.",
+      "resolved": false,
+      "resolution": "Tried creating prerequisite account via Accounts modal, but API requests still failed with 500.",
+      "affectedAssertions": [
+        "VAL-CONT-007",
+        "VAL-CONT-008",
+        "VAL-CONT-009",
+        "VAL-CONT-010",
+        "VAL-CONT-011",
+        "VAL-CONT-012"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "description": "Backend data routes are failing due unresolved MongoDB placeholder URI.",
+      "affectedAssertions": [
+        "VAL-CONT-007",
+        "VAL-CONT-008",
+        "VAL-CONT-009",
+        "VAL-CONT-010",
+        "VAL-CONT-011",
+        "VAL-CONT-012"
+      ],
+      "quickFixAttempted": "Retried from UI, attempted prerequisite account creation, and verified directly with curl; endpoints consistently returned 500 with `querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net`."
+    }
+  ],
+  "summary": "Tested 6 assigned assertions. Result: 0 pass, 0 fail, 6 blocked due backend API 500 errors preventing prerequisite account/contact data creation and retrieval."
+}

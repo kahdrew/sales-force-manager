@@ -1,0 +1,215 @@
+{
+  "groupId": "group-3-contact-list-create",
+  "testedAt": "2026-04-17T03:40:43Z",
+  "isolation": {
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067",
+    "assignedAssertions": [
+      "VAL-CONT-001",
+      "VAL-CONT-002",
+      "VAL-CONT-003",
+      "VAL-CONT-004",
+      "VAL-CONT-005",
+      "VAL-CONT-006"
+    ],
+    "browserSession": "g3-contact-list-create",
+    "isolationBoundaryRespected": true
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-CONT-001",
+      "title": "Contact List Page Renders",
+      "status": "blocked",
+      "reason": "Contacts page shell renders, but data endpoint is unavailable (GET /api/contacts -> 500), preventing validation of table columns/data rows behavior.",
+      "steps": [
+        {
+          "action": "Navigate to /contacts",
+          "expected": "Contacts heading and contacts table with columns (name, title, email, account, role, engagement level) and rows",
+          "observed": "Heading and empty-state UI rendered; no contact rows available and table/column behavior could not be fully validated due backend error"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-001-contacts-list.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/contacts -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocking infrastructure issue: MongoDB URI host unresolved, causing API 500 responses."
+    },
+    {
+      "id": "VAL-CONT-002",
+      "title": "Contact Search Works Correctly",
+      "status": "blocked",
+      "reason": "Search UI is interactive, but no persisted contacts are available (GET /api/contacts -> 500), so name/email positive-match behavior cannot be validated.",
+      "steps": [
+        {
+          "action": "Enter name-like and email-like search queries, then non-existent query and clear",
+          "expected": "Name/email matches filtered correctly; non-existent query shows empty state; clearing restores full list",
+          "observed": "Empty state shown for all queries and clear action worked, but no dataset was available to verify actual name/email match filtering"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-002-search-name.png",
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-002-search-email.png",
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-002-search-empty-state.png",
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-002-search-cleared.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/contacts -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked by unavailable contacts data source."
+    },
+    {
+      "id": "VAL-CONT-003",
+      "title": "Filter Contacts by Engagement Level, Relationship Strength, and Account",
+      "status": "blocked",
+      "reason": "Engagement and relationship filters can be toggled and cleared, but filtering correctness cannot be validated without records; account filter options are unavailable due backend/data outage.",
+      "steps": [
+        {
+          "action": "Apply engagement filter, relationship-strength filter, combined filters + search, then clear",
+          "expected": "Filters apply correctly with AND logic; filter+search works; clear-all restores full list",
+          "observed": "Filter controls updated and clear-all reset controls; no contacts/accounts available to validate filtering result correctness"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-003-filter-engagement.png",
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-003-filter-strength.png",
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-003-filter-plus-search.png",
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-003-filters-cleared.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/contacts -> 500; GET /api/accounts -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked by missing data and unavailable account/contact APIs."
+    },
+    {
+      "id": "VAL-CONT-004",
+      "title": "Create Contact — All Fields and Successful Submission",
+      "status": "blocked",
+      "reason": "Form fields are present and cancel behavior works, but successful submission cannot be completed because account association is required while account data is unavailable (API 500).",
+      "steps": [
+        {
+          "action": "Open New Contact form and inspect fields",
+          "expected": "All required fields present",
+          "observed": "All expected fields present including account search/association"
+        },
+        {
+          "action": "Fill form and submit",
+          "expected": "Contact saved and appears in list",
+          "observed": "Submission blocked in form with account requirement; no account options available to satisfy prerequisite"
+        },
+        {
+          "action": "Cancel a filled form and reopen",
+          "expected": "Changes discarded",
+          "observed": "Filled values discarded after cancel"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-004-create-form-initial.png",
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-004-create-form-filled.png",
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-004-create-submit-result.png",
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-004-cancel-form-filled.png",
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-004-cancel-reopen-empty.png"
+        ],
+        "consoleErrors": "none",
+        "network": "POST /api/contacts -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}; GET /api/accounts -> 500"
+      },
+      "issues": "Blocked on missing account data prerequisite caused by backend DB connectivity failure."
+    },
+    {
+      "id": "VAL-CONT-005",
+      "title": "Create Contact — Field Validation",
+      "status": "blocked",
+      "reason": "Required name/email and invalid-email rejection were observed; phone accepted multiple formats. Duplicate-email handling could not be validated because baseline creation is blocked by backend/account prerequisite failure.",
+      "steps": [
+        {
+          "action": "Submit empty form",
+          "expected": "Required field errors for name/email",
+          "observed": "Name is required and Email is required errors shown"
+        },
+        {
+          "action": "Submit invalid email",
+          "expected": "Invalid email rejected",
+          "observed": "Email input validation failed with browser validation message"
+        },
+        {
+          "action": "Enter varied phone formats",
+          "expected": "Phone formats accepted",
+          "observed": "Multiple formats remained valid in tel input checks"
+        },
+        {
+          "action": "Attempt duplicate-email validation workflow",
+          "expected": "Duplicate email warning/error",
+          "observed": "Could not execute duplicate scenario because successful initial contact creation was blocked"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-005-validation-required-fields.png",
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-005-validation-after-empty-submit.png",
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-005-validation-invalid-email.png",
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-005-validation-invalid-email-check.png",
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-005-phone-format.png"
+        ],
+        "consoleErrors": "none",
+        "network": "POST /api/contacts -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Partially validated client-side rules; duplicate-email assertion blocked by failed backend persistence path."
+    },
+    {
+      "id": "VAL-CONT-006",
+      "title": "Edit Contact — Pre-Populated Form Saves Changes",
+      "status": "blocked",
+      "reason": "No contacts could be created/loaded due API 500, so edit flow (pre-population, reassociation, engagement update, cancel, edit validation) was not reachable.",
+      "steps": [
+        {
+          "action": "Look for existing contact row actions on contacts list",
+          "expected": "Edit action available on at least one contact",
+          "observed": "No contacts available; edit entry points absent"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "accounts-contacts/group-3-contact-list-create/VAL-CONT-006-blocked-no-contacts.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/contacts -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked by backend persistence outage and resulting missing test data."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "When filters/search are active on empty contacts state, multiple visible 'Clear Filters' buttons are present in DOM and can cause ambiguous selector targeting.",
+      "resolved": true,
+      "resolution": "Used explicit element refs from annotated snapshots and clicked the primary clear control.",
+      "affectedAssertions": [
+        "VAL-CONT-002",
+        "VAL-CONT-003"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "description": "Contacts and accounts API calls consistently return 500 due unresolved MongoDB SRV host (querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net).",
+      "affectedAssertions": [
+        "VAL-CONT-001",
+        "VAL-CONT-002",
+        "VAL-CONT-003",
+        "VAL-CONT-004",
+        "VAL-CONT-005",
+        "VAL-CONT-006"
+      ],
+      "quickFixAttempted": "Retried UI flows and direct API calls (GET /api/contacts, GET /api/accounts, POST /api/contacts); all remained 500."
+    }
+  ],
+  "summary": "Tested 6 assertions (VAL-CONT-001..006): 0 passed, 0 failed, 6 blocked due backend MongoDB connectivity outage; partial client-side validation behavior was still captured with screenshots."
+}
