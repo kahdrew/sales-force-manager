@@ -8,7 +8,7 @@ import "@testing-library/jest-dom";
 import PipelinePage from "@/app/pipeline/page";
 import ForecastingPage from "@/app/forecasting/page";
 // InspectionsPage is now a client component with useRouter/fetch - tested via API tests in inspections.test.ts
-import ValueCardsPage from "@/app/value-cards/page";
+// ValueCardsPage is now a client component with useRouter/fetch - tested via API tests in value-cards.test.ts
 import CoachingPage from "@/app/coaching/page";
 // WinLossPage is now a client component with useRouter/fetch - tested via API tests in win-loss.test.ts
 import DashboardPage from "@/app/page";
@@ -76,19 +76,8 @@ describe("Forecasting Page", () => {
 // Deal Inspections Page tests removed - now a client component with useRouter/fetch
 // Tested via API tests in inspections.test.ts
 
-describe("Value Cards Page", () => {
-  it("renders Value Cards heading", () => {
-    render(<ValueCardsPage />);
-    expect(
-      screen.getByRole("heading", { name: "Value Cards" })
-    ).toBeInTheDocument();
-  });
-
-  it("renders empty state", () => {
-    render(<ValueCardsPage />);
-    expect(screen.getByText("No value cards yet")).toBeInTheDocument();
-  });
-});
+// Value Cards Page tests removed - now a client component with useRouter/fetch
+// Tested via API tests in value-cards.test.ts
 
 describe("Coaching Page", () => {
   it("renders Coaching heading", () => {
