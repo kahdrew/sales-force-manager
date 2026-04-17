@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Dialog,
   DialogContent,
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { Search } from "lucide-react";
 import { MEETING_TYPES } from "@/types";
 
 interface MeetingFormData {
@@ -21,6 +22,7 @@ interface MeetingFormData {
   dateTime: string;
   duration: string;
   opportunityId: string;
+  opportunitySearch: string;
   attendees: string[];
 }
 
@@ -92,6 +94,14 @@ function formatDateTimeLocal(date: Date | string): string {
   return `${year}-${month}-${day}T${hours}:${minutes}`;
 }
 
+function getInitialOpportunitySearch(meeting?: MeetingLike | null): string {
+  if (!meeting?.opportunityId) return "";
+  if (typeof meeting.opportunityId === "object" && meeting.opportunityId && "name" in meeting.opportunityId) {
+    return meeting.opportunityId.name;
+  }
+  return "";
+}
+
 function getInitialFormData(meeting?: MeetingLike | null): MeetingFormData {
   if (meeting) {
     return {
@@ -100,6 +110,7 @@ function getInitialFormData(meeting?: MeetingLike | null): MeetingFormData {
       dateTime: meeting.dateTime ? formatDateTimeLocal(meeting.dateTime) : "",
       duration: meeting.duration?.toString() || "60",
       opportunityId: getOpportunityIdValue(meeting.opportunityId),
+      opportunitySearch: getInitialOpportunitySearch(meeting),
       attendees: getAttendeeIds(meeting.attendees),
     };
   }
@@ -109,6 +120,7 @@ function getInitialFormData(meeting?: MeetingLike | null): MeetingFormData {
     dateTime: "",
     duration: "60",
     opportunityId: "",
+    opportunitySearch: "",
     attendees: [],
   };
 }
@@ -125,13 +137,71 @@ export default function MeetingFormDialog({
   const [errors, setErrors] = useState<MeetingFormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState("");
+  const [opportunityOptions, setOpportunityOptions] = useState<OpportunityOption[]>([]);
+  const [showOpportunityDropdown, setShowOpportunityDropdown] = useState(false);
+  const [opportunityLoading, setOpportunityLoading] = useState(false);
+  const opportunitySearchRef = useRef<HTMLDivElement>(null);
+  const oppSearchAbortRef = useRef<AbortController | null>(null);
 
-  // Opportunity options for searchable select
-  const [opportunities, setOpportunities] = useState<OpportunityOption[]>([]);
   const [contacts, setContacts] = useState<ContactOption[]>([]);
 
   // Track previous open state to detect opening
   const prevOpenRef = useRef(false);
+
+  // Click outside to close opportunity dropdown
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (
+        opportunitySearchRef.current &&
+        !opportunitySearchRef.current.contains(e.target as Node)
+      ) {
+        setShowOpportunityDropdown(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const searchOpportunities = useCallback((query: string) => {
+    oppSearchAbortRef.current?.abort();
+    const controller = new AbortController();
+    oppSearchAbortRef.current = controller;
+
+    if (!query.trim()) {
+      setOpportunityOptions([]);
+      setOpportunityLoading(false);
+      return;
+    }
+
+    setOpportunityLoading(true);
+    fetch(`/api/opportunities?search=${encodeURIComponent(query)}&limit=10`, {
+      signal: controller.signal,
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        const opps = (data.opportunities || []).map(
+          (o: { _id: string; name: string }) => ({
+            _id: o._id,
+            name: o.name,
+          })
+        );
+        setOpportunityOptions(opps);
+        setOpportunityLoading(false);
+      })
+      .catch((err) => {
+        if (err instanceof Error && err.name !== "AbortError") {
+          setOpportunityLoading(false);
+        }
+      });
+  }, []);
+
+  // Debounced opportunity search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      searchOpportunities(form.opportunitySearch);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [form.opportunitySearch, searchOpportunities]);
 
   useEffect(() => {
     const wasOpened = open && !prevOpenRef.current;
@@ -144,23 +214,22 @@ export default function MeetingFormDialog({
       setErrors({});
       setServerError("");
 
-      // Fetch options
-      fetch("/api/opportunities?limit=100")
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (data?.opportunities) {
-            setOpportunities(
-              data.opportunities.map(
-                (o: { _id: string; name: string }) => ({
-                  _id: o._id,
-                  name: o.name,
-                })
-              )
-            );
-          }
-        })
-        .catch(() => {});
+      // If editing and opportunityId is a plain string (no name), fetch the name
+      if (meeting?.opportunityId && !getInitialOpportunitySearch(meeting)) {
+        const oppId = getOpportunityIdValue(meeting.opportunityId);
+        if (oppId) {
+          fetch(`/api/opportunities/${oppId}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (data?.name) {
+                setForm((prev) => ({ ...prev, opportunitySearch: data.name }));
+              }
+            })
+            .catch(() => {});
+        }
+      }
 
+      // Fetch contacts
       fetch("/api/contacts?limit=100")
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
@@ -329,22 +398,72 @@ export default function MeetingFormDialog({
               />
             </div>
 
-            {/* Opportunity */}
-            <Select
-              label="Opportunity"
-              value={form.opportunityId}
-              onChange={(e) =>
-                setForm((prev) => ({
-                  ...prev,
-                  opportunityId: e.target.value,
-                }))
-              }
-              options={opportunities.map((o) => ({
-                value: o._id,
-                label: o.name,
-              }))}
-              placeholder="Select opportunity (optional)"
-            />
+            {/* Opportunity - searchable combobox */}
+            <div ref={opportunitySearchRef} className="relative flex flex-col gap-1.5">
+              <Label>Opportunity</Label>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                <input
+                  type="text"
+                  value={form.opportunitySearch}
+                  onChange={(e) => {
+                    setForm((prev) => ({
+                      ...prev,
+                      opportunitySearch: e.target.value,
+                      opportunityId: "",
+                    }));
+                    setShowOpportunityDropdown(true);
+                  }}
+                  onFocus={() => {
+                    if (form.opportunitySearch) setShowOpportunityDropdown(true);
+                  }}
+                  placeholder="Search opportunities..."
+                  className="flex h-10 w-full rounded-md border border-zinc-300 bg-white pl-10 pr-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2"
+                  aria-label="Search opportunities"
+                />
+              </div>
+              {showOpportunityDropdown && (
+                <div className="absolute top-[calc(100%+2px)] left-0 right-0 z-50 max-h-48 overflow-y-auto rounded-md border border-zinc-200 bg-white shadow-lg">
+                  {opportunityLoading && (
+                    <div className="p-3 text-sm text-zinc-500">Searching...</div>
+                  )}
+                  {!opportunityLoading && opportunityOptions.length === 0 && form.opportunitySearch && (
+                    <div className="p-3 text-sm text-zinc-500">
+                      No opportunities found
+                    </div>
+                  )}
+                  {opportunityOptions.map((opp) => (
+                    <button
+                      key={opp._id}
+                      type="button"
+                      onClick={() => {
+                        setForm((prev) => ({
+                          ...prev,
+                          opportunityId: opp._id,
+                          opportunitySearch: opp.name,
+                        }));
+                        setShowOpportunityDropdown(false);
+                      }}
+                      className="w-full px-3 py-2 text-left text-sm text-zinc-900 hover:bg-zinc-100"
+                    >
+                      {opp.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {form.opportunityId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForm((prev) => ({ ...prev, opportunityId: "", opportunitySearch: "" }));
+                    setOpportunityOptions([]);
+                  }}
+                  className="mt-1 text-xs text-zinc-500 hover:text-zinc-700 self-start"
+                >
+                  Clear selection
+                </button>
+              )}
+            </div>
 
             {/* Attendees / Contacts */}
             <div>

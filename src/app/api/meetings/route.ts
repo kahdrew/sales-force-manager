@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import connectDB from '@/lib/db';
 import Meeting from '@/lib/models/Meeting';
 import Activity from '@/lib/models/Activity';
+import Opportunity from '@/lib/models/Opportunity';
 import { MEETING_TYPES } from '@/types';
 
 interface MeetingFilter {
@@ -132,12 +133,9 @@ export async function POST(request: NextRequest) {
         activityData.opportunityId = meeting.opportunityId;
 
         // Look up the opportunity to get the accountId
-        const Opportunity = mongoose.models.Opportunity;
-        if (Opportunity) {
-          const opp = await Opportunity.findById(meeting.opportunityId).select('accountId').lean();
-          if (opp && (opp as { accountId?: mongoose.Types.ObjectId }).accountId) {
-            activityData.accountId = (opp as { accountId: mongoose.Types.ObjectId }).accountId;
-          }
+        const opp = await Opportunity.findById(meeting.opportunityId).select('accountId').lean();
+        if (opp && (opp as { accountId?: mongoose.Types.ObjectId }).accountId) {
+          activityData.accountId = (opp as { accountId: mongoose.Types.ObjectId }).accountId;
         }
       }
 
