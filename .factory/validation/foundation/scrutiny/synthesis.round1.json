@@ -1,0 +1,70 @@
+{
+  "milestone": "foundation",
+  "round": 1,
+  "status": "fail",
+  "validatorsRun": {
+    "test": {
+      "passed": true,
+      "command": "npx vitest run --reporter=verbose",
+      "exitCode": 0
+    },
+    "typecheck": {
+      "passed": true,
+      "command": "npx tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "passed": true,
+      "command": "npm run lint",
+      "exitCode": 0
+    }
+  },
+  "reviewsSummary": {
+    "total": 4,
+    "passed": 3,
+    "failed": 1,
+    "failedFeatures": [
+      "seed-data"
+    ]
+  },
+  "blockingIssues": [
+    {
+      "featureId": "seed-data",
+      "severity": "blocking",
+      "description": "Seeded opportunities are inserted with Opportunity.insertMany without setting probability, while stage->probability logic is in pre('save'); resulting seeded probabilities can remain default instead of stage-appropriate values."
+    },
+    {
+      "featureId": "seed-data",
+      "severity": "blocking",
+      "description": "Expected behavior says seeded data should appear in Accounts/Contacts/Opportunities lists, but these pages are currently hardcoded empty states and do not fetch/display seeded records."
+    }
+  ],
+  "appliedUpdates": [
+    {
+      "target": "library",
+      "description": "Updated .factory/library/architecture.md to reflect the current Mongoose major version (9) used by package.json.",
+      "sourceFeature": "db-models-and-connection"
+    }
+  ],
+  "suggestedGuidanceUpdates": [
+    {
+      "target": "skill",
+      "suggestion": "Clarify and enforce TDD-order expectations in fullstack-worker skill and procedure adherence reporting. Current guidance requires tests-first, but multiple foundation workers implemented first and still reported followedProcedure=true.",
+      "evidence": "TDD-order drift was observed across db-models-and-connection, ui-component-library, app-shell-and-navigation, and seed-data review reports, indicating a systemic mismatch between prescribed and practiced workflow.",
+      "isSystemic": true
+    },
+    {
+      "target": "services.yaml",
+      "suggestion": "Replace or deprecate the current `commands.seed` entry (`npx tsx src/lib/seed.ts`) with an operationally valid seeding command for this project.",
+      "evidence": "seed-data review observed `src/lib/seed.ts` has no top-level invocation, so running the command does not seed data. This can mislead future workers and validators.",
+      "isSystemic": true
+    }
+  ],
+  "rejectedObservations": [
+    {
+      "observation": "Document a generic Vitest environmentMatchGlobs caveat in shared library docs.",
+      "reason": "ambiguous"
+    }
+  ],
+  "previousRound": null
+}

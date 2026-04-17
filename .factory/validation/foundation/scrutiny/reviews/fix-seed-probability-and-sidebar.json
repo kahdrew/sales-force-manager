@@ -1,0 +1,33 @@
+{
+  "featureId": "fix-seed-probability-and-sidebar",
+  "reviewedAt": "2026-04-17T02:25:51Z",
+  "commitId": "0102916",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "This fix successfully addresses the seeded probability defect (explicit stage-based probability set before insertMany with new tests) and the sidebar-collapse content-padding issue. However, it does not resolve all original blocking failures from the prior seed-data review.",
+    "issues": [
+      {
+        "file": "src/app/accounts/page.tsx",
+        "line": 17,
+        "severity": "blocking",
+        "description": "The original failed feature (seed-data) required seeded data to appear when navigating Accounts/Contacts/Opportunities lists (`features.json:883`), but those pages still render hardcoded empty states (`src/app/accounts/page.tsx:17`, `src/app/contacts/page.tsx:17`, `src/app/opportunities/page.tsx:17`) and do not fetch/display seeded records. The fix commit (0102916) does not modify these list pages."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "fullstack-worker TDD guidance and observed practice remain misaligned.",
+      "evidence": "Skill requires tests-first (`.factory/skills/fullstack-worker/SKILL.md:34-36`), but this fix transcript skeleton shows implementation edits (e.g., `src/lib/seed.ts`, `src/components/layout/AppShell.tsx`) before adding new tests in `src/__tests__/api/seed.test.ts`."
+    },
+    {
+      "area": "services",
+      "observation": "The documented seed command is still not operationally aligned with the seed script.",
+      "evidence": "`.factory/services.yaml:7` defines `seed: npx tsx src/lib/seed.ts`, but `src/lib/seed.ts` only exports `seedDatabase` and has no top-level invocation (`src/lib/seed.ts` ends after export function return)."
+    }
+  ],
+  "addressesFailureFrom": ".factory/validation/foundation/scrutiny/reviews/seed-data.json",
+  "summary": "Fix commit 0102916 resolves the probability and sidebar issues, but rerun remains failed because one original seed-data blocking requirement (seeded records visible in Accounts/Contacts/Opportunities list pages) is still unmet."
+}

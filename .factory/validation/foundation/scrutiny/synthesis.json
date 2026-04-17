@@ -1,6 +1,6 @@
 {
   "milestone": "foundation",
-  "round": 1,
+  "round": 2,
   "status": "fail",
   "validatorsRun": {
     "test": {
@@ -20,51 +20,31 @@
     }
   },
   "reviewsSummary": {
-    "total": 4,
-    "passed": 3,
+    "total": 1,
+    "passed": 0,
     "failed": 1,
     "failedFeatures": [
-      "seed-data"
+      "fix-seed-probability-and-sidebar"
     ]
   },
   "blockingIssues": [
     {
-      "featureId": "seed-data",
+      "featureId": "fix-seed-probability-and-sidebar",
       "severity": "blocking",
-      "description": "Seeded opportunities are inserted with Opportunity.insertMany without setting probability, while stage->probability logic is in pre('save'); resulting seeded probabilities can remain default instead of stage-appropriate values."
-    },
-    {
-      "featureId": "seed-data",
-      "severity": "blocking",
-      "description": "Expected behavior says seeded data should appear in Accounts/Contacts/Opportunities lists, but these pages are currently hardcoded empty states and do not fetch/display seeded records."
+      "description": "The prior blocking requirement from seed-data remains unresolved: Accounts/Contacts/Opportunities list pages still render hardcoded empty states and do not fetch/display seeded records (`src/app/accounts/page.tsx:17`, `src/app/contacts/page.tsx:17`, `src/app/opportunities/page.tsx:17`)."
     }
   ],
-  "appliedUpdates": [
-    {
-      "target": "library",
-      "description": "Updated .factory/library/architecture.md to reflect the current Mongoose major version (9) used by package.json.",
-      "sourceFeature": "db-models-and-connection"
-    }
-  ],
-  "suggestedGuidanceUpdates": [
-    {
-      "target": "skill",
-      "suggestion": "Clarify and enforce TDD-order expectations in fullstack-worker skill and procedure adherence reporting. Current guidance requires tests-first, but multiple foundation workers implemented first and still reported followedProcedure=true.",
-      "evidence": "TDD-order drift was observed across db-models-and-connection, ui-component-library, app-shell-and-navigation, and seed-data review reports, indicating a systemic mismatch between prescribed and practiced workflow.",
-      "isSystemic": true
-    },
-    {
-      "target": "services.yaml",
-      "suggestion": "Replace or deprecate the current `commands.seed` entry (`npx tsx src/lib/seed.ts`) with an operationally valid seeding command for this project.",
-      "evidence": "seed-data review observed `src/lib/seed.ts` has no top-level invocation, so running the command does not seed data. This can mislead future workers and validators.",
-      "isSystemic": true
-    }
-  ],
+  "appliedUpdates": [],
+  "suggestedGuidanceUpdates": [],
   "rejectedObservations": [
     {
-      "observation": "Document a generic Vitest environmentMatchGlobs caveat in shared library docs.",
-      "reason": "ambiguous"
+      "observation": "fullstack-worker TDD guidance and observed practice remain misaligned.",
+      "reason": "duplicate (already captured in round 1 synthesis)"
+    },
+    {
+      "observation": "services command `seed: npx tsx src/lib/seed.ts` is not operationally aligned with `src/lib/seed.ts` implementation.",
+      "reason": "duplicate (already captured in round 1 synthesis)"
     }
   ],
-  "previousRound": null
+  "previousRound": ".factory/validation/foundation/scrutiny/synthesis.round1.json"
 }
