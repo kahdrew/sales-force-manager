@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 // AccountsPage is now a client component with fetch - tested separately in accounts-page.test.tsx
 // ContactsPage is now a client component with fetch - tested separately in contacts-page.test.tsx
-import OpportunitiesPage from "@/app/opportunities/page";
+// OpportunitiesPage is now a client component with fetch - tested separately in opportunities-page.test.tsx
 import MeetingsPage from "@/app/meetings/page";
 import PipelinePage from "@/app/pipeline/page";
 import ForecastingPage from "@/app/forecasting/page";
@@ -37,19 +37,8 @@ describe("Dashboard Page", () => {
 // Contacts Page tests moved to separate file (contacts-page.test.tsx)
 // since it's now a client component with fetch calls
 
-describe("Opportunities Page", () => {
-  it("renders Opportunities heading", () => {
-    render(<OpportunitiesPage />);
-    expect(
-      screen.getByRole("heading", { name: "Opportunities" })
-    ).toBeInTheDocument();
-  });
-
-  it("renders empty state", () => {
-    render(<OpportunitiesPage />);
-    expect(screen.getByText("No opportunities yet")).toBeInTheDocument();
-  });
-});
+// Opportunities Page tests moved to separate file (opportunities-page.test.tsx)
+// since it's now a client component with fetch calls
 
 describe("Meetings Page", () => {
   it("renders Meetings heading", () => {
