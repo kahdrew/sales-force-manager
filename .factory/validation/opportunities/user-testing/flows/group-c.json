@@ -1,0 +1,299 @@
+{
+  "groupId": "group-c",
+  "testedAt": "2026-04-17T05:02:35Z",
+  "isolation": {
+    "milestone": "opportunities",
+    "missionDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067",
+    "appUrl": "http://localhost:3100",
+    "browserSession": "group-c-opp",
+    "evidenceDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067/evidence/opportunities/group-c"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-OPP-017",
+      "title": "Decision Process — CRUD and Scoring",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Navigate to /opportunities and retry loading deals",
+          "expected": "Opportunity list loads so a deal can be opened to MEDDPICC Decision Process",
+          "observed": "UI shows 'Failed to load opportunities' with Retry; no rows available to open"
+        },
+        {
+          "action": "Attempt New Opportunity flow as prerequisite to create an opportunity for detail testing",
+          "expected": "Opportunity can be created and opened to access MEDDPICC tab",
+          "observed": "Create modal opens but backend-dependent prerequisite data is unavailable and no opportunity detail route became reachable"
+        },
+        {
+          "action": "Verify API status via curl",
+          "expected": "GET /api/opportunities responds successfully",
+          "observed": "GET /api/opportunities -> 500 with querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-c/VAL-OPP-017-retry-failed-opportunities.png",
+          "opportunities/group-c/VAL-OPP-017-024-create-opportunity-attempt-blocked.png"
+        ],
+        "consoleErrors": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "network": "curl GET /api/opportunities -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}; curl POST /api/opportunities -> 500 same error; agent-browser network capture returned no requests"
+      },
+      "issues": "Blocked by backend database connectivity (MongoDB SRV host resolution failure), preventing access to any opportunity detail MEDDPICC sections."
+    },
+    {
+      "id": "VAL-OPP-018",
+      "title": "Paper Process and Implicate Pain — CRUD and Scoring",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Navigate to /opportunities and attempt to load deal list",
+          "expected": "Open an existing opportunity and test Paper Process + Implicate Pain in MEDDPICC",
+          "observed": "Opportunity list never loads due server error and cannot open detail page"
+        },
+        {
+          "action": "Attempt prerequisite opportunity creation from modal",
+          "expected": "Create a deal to access MEDDPICC component forms",
+          "observed": "Could not reach a persisted opportunity detail context for testing component CRUD/scoring"
+        },
+        {
+          "action": "Verify opportunities API via curl",
+          "expected": "Opportunities API reachable",
+          "observed": "GET /api/opportunities -> 500 ENOTFOUND cluster.mongodb.net"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-c/VAL-OPP-017-024-create-opportunity-attempt-blocked.png",
+          "opportunities/group-c/VAL-OPP-024-blocked-no-opportunities.png"
+        ],
+        "consoleErrors": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "network": "curl GET /api/opportunities -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked before reaching MEDDPICC Paper Process/Implicate Pain sections due unresolved database connection failure."
+    },
+    {
+      "id": "VAL-OPP-019",
+      "title": "Champion and Competition — CRUD and Scoring",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Open opportunities page and retry fetch",
+          "expected": "Open a deal detail and navigate to MEDDPICC Champion/Competition sections",
+          "observed": "No opportunities available because fetch fails with 500"
+        },
+        {
+          "action": "Try creating a new opportunity as fallback",
+          "expected": "Create and open deal detail for Champion/Competition tests",
+          "observed": "Unable to establish usable persisted opportunity detail path"
+        },
+        {
+          "action": "Check API with curl",
+          "expected": "API available",
+          "observed": "POST /api/opportunities -> 500 ENOTFOUND cluster.mongodb.net"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-c/VAL-OPP-017-retry-failed-opportunities.png",
+          "opportunities/group-c/VAL-OPP-017-024-create-opportunity-attempt-blocked.png"
+        ],
+        "consoleErrors": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "network": "curl POST /api/opportunities -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked by backend failure; Champion/Competition UI on opportunity detail was unreachable."
+    },
+    {
+      "id": "VAL-OPP-020",
+      "title": "CoTM Tab Accessible with All Sections",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Attempt to reach any opportunity detail from list",
+          "expected": "Open CoTM tab and verify all sections",
+          "observed": "List cannot load opportunities due 500 errors"
+        },
+        {
+          "action": "Open New Opportunity modal as prerequisite path",
+          "expected": "Create opportunity then open detail page",
+          "observed": "Only create modal available; no verified persisted detail route reached"
+        },
+        {
+          "action": "Confirm backend condition",
+          "expected": "Core opportunities endpoints healthy",
+          "observed": "GET /api/opportunities and POST /api/opportunities both return 500 ENOTFOUND"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-c/VAL-OPP-020-prereq-new-opportunity-modal.png",
+          "opportunities/group-c/VAL-OPP-024-blocked-no-opportunities.png"
+        ],
+        "consoleErrors": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "network": "curl GET /api/opportunities -> 500; curl POST /api/opportunities -> 500 (querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net)"
+      },
+      "issues": "Blocked because no opportunity detail page could be reached; CoTM tab accessibility and section checks could not be executed."
+    },
+    {
+      "id": "VAL-OPP-021",
+      "title": "Required Capabilities — CRUD with Differentiation",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Attempt to access CoTM from an opportunity detail",
+          "expected": "Perform Required Capabilities CRUD with Unique/Advantage/Parity tags",
+          "observed": "Opportunity detail page unavailable because list fetch fails"
+        },
+        {
+          "action": "Try fallback opportunity creation path",
+          "expected": "Create deal and then test CoTM capabilities CRUD",
+          "observed": "Could not establish a usable detail page context for CoTM tests"
+        },
+        {
+          "action": "Validate API health",
+          "expected": "Opportunities API operational",
+          "observed": "GET /api/opportunities -> 500 ENOTFOUND"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-c/VAL-OPP-017-024-create-opportunity-attempt-blocked.png",
+          "opportunities/group-c/VAL-OPP-024-blocked-no-opportunities.png"
+        ],
+        "consoleErrors": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "network": "curl GET /api/opportunities -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked by unresolved database host lookup failure preventing all CoTM Required Capabilities validation."
+    },
+    {
+      "id": "VAL-OPP-022",
+      "title": "Positive Business Outcomes — CRUD",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Navigate to opportunities and attempt to open a deal",
+          "expected": "Reach CoTM Positive Business Outcomes section for CRUD validation",
+          "observed": "No deal rows are available due fetch failure"
+        },
+        {
+          "action": "Attempt to create opportunity prerequisite",
+          "expected": "New deal allows CoTM PBO testing",
+          "observed": "No confirmed persisted opportunity detail became available"
+        },
+        {
+          "action": "Check API endpoint",
+          "expected": "Endpoint returns success",
+          "observed": "GET /api/opportunities -> 500 ENOTFOUND"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-c/VAL-OPP-017-retry-failed-opportunities.png",
+          "opportunities/group-c/VAL-OPP-017-024-create-opportunity-attempt-blocked.png"
+        ],
+        "consoleErrors": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "network": "curl GET /api/opportunities -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked before reaching CoTM PBO UI due opportunities backend outage."
+    },
+    {
+      "id": "VAL-OPP-023",
+      "title": "Negative Consequences — CRUD",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Load opportunities and open a record",
+          "expected": "Access CoTM Negative Consequences section",
+          "observed": "List remains in failed state with Retry"
+        },
+        {
+          "action": "Use new-opportunity fallback",
+          "expected": "Create and open record for NC CRUD checks",
+          "observed": "Could not proceed to testable detail page"
+        },
+        {
+          "action": "Verify via curl",
+          "expected": "Backend reachable",
+          "observed": "POST /api/opportunities -> 500 ENOTFOUND"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-c/VAL-OPP-024-blocked-no-opportunities.png",
+          "opportunities/group-c/VAL-OPP-017-024-create-opportunity-attempt-blocked.png"
+        ],
+        "consoleErrors": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "network": "curl POST /api/opportunities -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked by backend/database resolution failure; could not validate NC CRUD persistence."
+    },
+    {
+      "id": "VAL-OPP-024",
+      "title": "Metrics/Measures and Before/After Scenarios",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Attempt to enter any opportunity detail context",
+          "expected": "Reach CoTM Metrics/Measures and Before/After scenario fields",
+          "observed": "Opportunity list unavailable from API failure; no detail route entered"
+        },
+        {
+          "action": "Attempt prerequisite creation flow",
+          "expected": "Create deal and continue to CoTM section",
+          "observed": "Creation flow did not yield a validated persisted deal context for tab testing"
+        },
+        {
+          "action": "Confirm known setup issue with API",
+          "expected": "Seed and opportunities endpoints available",
+          "observed": "POST /api/seed -> 500 ENOTFOUND and GET /api/opportunities -> 500 ENOTFOUND"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-c/VAL-OPP-024-blocked-no-opportunities.png",
+          "opportunities/group-c/VAL-OPP-017-024-create-opportunity-attempt-blocked.png"
+        ],
+        "consoleErrors": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "network": "curl POST /api/seed -> 500; curl GET /api/opportunities -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked by MongoDB SRV DNS failure, so CoTM metrics and scenario persistence could not be executed."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser network capture returned 'No requests captured' on this run, so API evidence had to be gathered with curl.",
+      "resolved": true,
+      "resolution": "Captured endpoint status and payloads via curl for /api/seed and /api/opportunities.",
+      "affectedAssertions": [
+        "VAL-OPP-017",
+        "VAL-OPP-018",
+        "VAL-OPP-019",
+        "VAL-OPP-020",
+        "VAL-OPP-021",
+        "VAL-OPP-022",
+        "VAL-OPP-023",
+        "VAL-OPP-024"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "description": "Opportunities backend is unavailable because MongoDB SRV host resolution fails (querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net).",
+      "affectedAssertions": [
+        "VAL-OPP-017",
+        "VAL-OPP-018",
+        "VAL-OPP-019",
+        "VAL-OPP-020",
+        "VAL-OPP-021",
+        "VAL-OPP-022",
+        "VAL-OPP-023",
+        "VAL-OPP-024"
+      ],
+      "quickFixAttempted": "Retried opportunities load in UI, attempted New Opportunity fallback, and validated /api/opportunities plus /api/seed via curl; all remained 500 with the same ENOTFOUND error."
+    }
+  ],
+  "summary": "Tested 8 assertions (VAL-OPP-017 through VAL-OPP-024): 0 passed, 0 failed, 8 blocked due to MongoDB SRV DNS resolution failure causing opportunities APIs to return HTTP 500."
+}

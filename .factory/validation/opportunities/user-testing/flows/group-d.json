@@ -1,0 +1,252 @@
+{
+  "groupId": "group-d",
+  "testedAt": "2026-04-17T05:02:59Z",
+  "isolation": {
+    "milestone": "opportunities",
+    "missionDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067",
+    "appUrl": "http://localhost:3100",
+    "assertionIds": [
+      "VAL-OPP-025",
+      "VAL-OPP-026",
+      "VAL-OPP-027",
+      "VAL-OPP-028",
+      "VAL-OPP-029",
+      "VAL-OPP-030",
+      "VAL-OPP-031",
+      "VAL-OPP-032"
+    ]
+  },
+  "toolsUsed": ["agent-browser", "curl"],
+  "assertions": [
+    {
+      "id": "VAL-OPP-025",
+      "title": "Discovery Questions — CRUD and Reorder",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Open opportunity detail route /opportunities/507f1f77bcf86cd799439011",
+          "expected": "Opportunity detail loads with tabs including CoTM and Discovery Questions section",
+          "observed": "Detail page showed 'querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net' and fallback message that opportunity could not be loaded"
+        },
+        {
+          "action": "Attempt to reach Discovery Questions through detail surface",
+          "expected": "CRUD and reorder controls visible and testable",
+          "observed": "No tabbed detail UI rendered; only back navigation was available"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-d/VAL-OPP-025-discovery-questions-blocked.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/opportunities/507f1f77bcf86cd799439011 -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked by MongoDB SRV DNS resolution failure; opportunity detail data cannot load, so Discovery Questions CRUD/reorder cannot be exercised."
+    },
+    {
+      "id": "VAL-OPP-026",
+      "title": "Kanban Board Renders All Stages as Columns",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Navigate to Opportunities and switch to Kanban view",
+          "expected": "Columns for all 8 stages with counts and totals in pipeline order",
+          "observed": "Kanban surface showed 'Failed to load opportunities' with Retry; stage columns/counts/totals were not rendered"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-d/VAL-OPP-026-kanban-view.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/opportunities?limit=1000 -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked by backend data fetch failure (MongoDB SRV host unresolved), preventing Kanban column rendering validation."
+    },
+    {
+      "id": "VAL-OPP-027",
+      "title": "Drag-and-Drop Between Stages on Kanban",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Open Kanban board and look for draggable cards",
+          "expected": "Opportunity cards available to drag between stages",
+          "observed": "Kanban board did not load opportunities and presented Retry state only"
+        },
+        {
+          "action": "Attempt drag-related validation",
+          "expected": "Stage/probability updates and count/total recalculation",
+          "observed": "No cards rendered, so drag/drop behavior could not be executed"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-d/VAL-OPP-027-drag-drop-blocked.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/opportunities?limit=1000 -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked because opportunities fail to load; no Kanban cards are available for drag-and-drop tests."
+    },
+    {
+      "id": "VAL-OPP-028",
+      "title": "Kanban Card Displays Key Deal Information",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Inspect Kanban board cards in Opportunities Kanban view",
+          "expected": "Cards display name, account, amount, close date and are clickable",
+          "observed": "No cards were displayed due opportunities fetch error"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-d/VAL-OPP-028-card-info-blocked.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/opportunities?limit=1000 -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked by failed opportunities API; card-level UI cannot be validated without loaded records."
+    },
+    {
+      "id": "VAL-OPP-029",
+      "title": "Kanban Board Filters",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Open Kanban board and attempt filter validation",
+          "expected": "Owner/stage/forecast filters restrict cards and update counts/totals",
+          "observed": "Kanban was in failed-load state with Retry; filter behavior and no-result state could not be validated"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-d/VAL-OPP-029-kanban-filters-blocked.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/opportunities?view=kanban&stage=Prospect&forecastCategory=Pipeline&owner=test -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked by API 500 responses; filter result behavior cannot be observed without loaded Kanban data."
+    },
+    {
+      "id": "VAL-OPP-030",
+      "title": "Opportunity Detail Page — All Tabs Accessible and Data Persists",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Navigate directly to opportunity detail route",
+          "expected": "Overview/MEDDPICC/CoTM/Activities/Action Plan tabs load and switch cleanly",
+          "observed": "Detail route displayed data-load error with only 'Back to Opportunities' control"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-d/VAL-OPP-030-opportunity-detail-blocked.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/opportunities/507f1f77bcf86cd799439011 -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked because opportunity detail cannot load from backend; tab accessibility and persistence cannot be evaluated."
+    },
+    {
+      "id": "VAL-OPP-031",
+      "title": "Opportunity — Boundary Values and Special Characters",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Open New Opportunity modal and fill boundary/special-char inputs (name 'Acme & Co. — Deal #42', amount 0, close date 2028-12-31)",
+          "expected": "Boundary values persist and render correctly on saved opportunity detail/list",
+          "observed": "Client-side validation displayed 'Account is required'; save flow could not proceed to persisted display verification"
+        },
+        {
+          "action": "Verify backend create path for same payload",
+          "expected": "Create request succeeds when prerequisites are met",
+          "observed": "POST /api/opportunities returned 500 querySrv ENOTFOUND due MongoDB SRV resolution failure"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-d/VAL-OPP-031-boundary-form-filled.png",
+          "opportunities/group-d/VAL-OPP-031-create-attempt-result.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/accounts?search=Test%20Account&limit=10 -> 500; POST /api/opportunities -> 500 {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked: account lookup and opportunity creation are backend-dependent and currently failing due MongoDB SRV DNS error, preventing persistence/display validation for boundary values."
+    },
+    {
+      "id": "VAL-OPP-032",
+      "title": "Opportunity — Empty States",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Inspect Opportunities list view",
+          "expected": "When no opportunities exist, list shows empty state with create CTA",
+          "observed": "List view showed 'Failed to load opportunities' error and Retry instead of empty-state behavior"
+        },
+        {
+          "action": "Inspect Opportunities Kanban view",
+          "expected": "Kanban shows empty stage columns when no opportunities exist",
+          "observed": "Kanban also showed failed-load error state rather than empty columns"
+        },
+        {
+          "action": "Attempt duplicate-name validation path via create flow",
+          "expected": "Duplicate names allowed and distinguishable",
+          "observed": "Could not reach reliable create/persist path because account/opportunity APIs return 500"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-d/VAL-OPP-032-list-state.png",
+          "opportunities/group-d/VAL-OPP-032-kanban-state.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/opportunities?sortBy=name&sortOrder=asc&page=1&limit=10 -> 500; GET /api/opportunities?limit=1000 -> 500; POST /api/opportunities -> 500 querySrv ENOTFOUND"
+      },
+      "issues": "Blocked by backend outage. Empty-state and duplicate-name behavior cannot be conclusively validated while opportunities endpoints fail with MongoDB SRV resolution errors."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser network log listed requests but did not include HTTP status codes in output",
+      "resolved": true,
+      "resolution": "Captured endpoint status and payload evidence with curl for each relevant API route",
+      "affectedAssertions": [
+        "VAL-OPP-025",
+        "VAL-OPP-026",
+        "VAL-OPP-027",
+        "VAL-OPP-028",
+        "VAL-OPP-029",
+        "VAL-OPP-030",
+        "VAL-OPP-031",
+        "VAL-OPP-032"
+      ]
+    },
+    {
+      "description": "Text extraction includes Next.js hydration payload noise, obscuring concise UI text capture",
+      "resolved": true,
+      "resolution": "Relied on screenshots plus targeted visible text findings and curl evidence instead of raw full-body text dumps",
+      "affectedAssertions": [
+        "VAL-OPP-025",
+        "VAL-OPP-030"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "description": "MongoDB SRV host resolution failure causes 500 responses across seed and opportunities/account APIs",
+      "affectedAssertions": [
+        "VAL-OPP-025",
+        "VAL-OPP-026",
+        "VAL-OPP-027",
+        "VAL-OPP-028",
+        "VAL-OPP-029",
+        "VAL-OPP-030",
+        "VAL-OPP-031",
+        "VAL-OPP-032"
+      ],
+      "quickFixAttempted": "Retried Opportunities list/kanban using UI Retry and reload paths, attempted POST /api/seed, and rechecked related APIs via curl; all continued returning 500 with querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net"
+    }
+  ],
+  "summary": "Tested 8 assertions (VAL-OPP-025 to VAL-OPP-032): 0 passed, 0 failed, 8 blocked due backend MongoDB SRV DNS resolution errors causing opportunity/account API failures."
+}

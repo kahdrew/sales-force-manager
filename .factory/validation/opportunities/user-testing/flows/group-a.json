@@ -1,0 +1,282 @@
+{
+  "groupId": "group-a",
+  "testedAt": "2026-04-17T05:02:41Z",
+  "isolation": {
+    "missionDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067",
+    "appUrl": "http://localhost:3100",
+    "assignedAssertions": [
+      "VAL-OPP-001",
+      "VAL-OPP-002",
+      "VAL-OPP-003",
+      "VAL-OPP-004",
+      "VAL-OPP-005",
+      "VAL-OPP-006",
+      "VAL-OPP-007",
+      "VAL-OPP-008"
+    ],
+    "browserSession": "opp-group-a"
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-OPP-001",
+      "title": "Create Opportunity with Required Fields Only",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Open Opportunities page and click New Opportunity",
+          "expected": "Creation form opens",
+          "observed": "Creation form opened in modal"
+        },
+        {
+          "action": "Fill required fields only (name, account, amount, close date, stage, owner) and click Create Opportunity",
+          "expected": "Opportunity is created and app navigates to detail page with entered values",
+          "observed": "Modal remained open and no detail page navigation occurred"
+        },
+        {
+          "action": "Verify backend availability for create prerequisites",
+          "expected": "Accounts search and opportunity create endpoints respond successfully",
+          "observed": "GET /api/accounts and POST /api/opportunities returned 500 with MongoDB SRV ENOTFOUND error"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-a/VAL-OPP-001-required-fields-form.png",
+          "opportunities/group-a/VAL-OPP-001-submit-result.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/accounts?search=Acme&limit=10 -> 500; POST /api/opportunities -> 500 (see opportunities/group-a/network-evidence.txt)"
+      },
+      "issues": "Blocked by backend database connectivity failure (querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net), preventing account resolution and successful create path validation."
+    },
+    {
+      "id": "VAL-OPP-002",
+      "title": "Create Opportunity with All Fields",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Populate all available form fields",
+          "expected": "All values accepted for submission",
+          "observed": "All inputs could be filled in the modal"
+        },
+        {
+          "action": "Submit fully populated opportunity form",
+          "expected": "Opportunity detail page loads with all values persisted",
+          "observed": "Modal remained open; detail page did not load"
+        },
+        {
+          "action": "Check API responses for persistence path",
+          "expected": "Opportunity API available",
+          "observed": "POST /api/opportunities returned 500 MongoDB SRV ENOTFOUND"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-a/VAL-OPP-002-all-fields-form.png",
+          "opportunities/group-a/VAL-OPP-002-submit-result.png"
+        ],
+        "consoleErrors": "none",
+        "network": "POST /api/opportunities -> 500; related account lookup requests failed (see opportunities/group-a/network-evidence.txt)"
+      },
+      "issues": "Blocked by backend connectivity failure; end-to-end persistence and detail-page verification could not be completed."
+    },
+    {
+      "id": "VAL-OPP-003",
+      "title": "Create Opportunity — Field Validation",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Submit with required fields empty",
+          "expected": "Inline required-field validation errors shown",
+          "observed": "No inline validation messages were visible in the form"
+        },
+        {
+          "action": "Enter negative amount and submit",
+          "expected": "Negative amount rejected with validation message",
+          "observed": "Negative value remained accepted in amount input and no visible validation message appeared"
+        },
+        {
+          "action": "Enter non-numeric amount ('abc')",
+          "expected": "Non-numeric value rejected",
+          "observed": "Amount field accepted 'abc' (captured via input value readback)"
+        },
+        {
+          "action": "Enter past close date and submit",
+          "expected": "Past-date policy is explicitly enforced (warning or rejection)",
+          "observed": "No explicit warning/rejection feedback was visible in the UI"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-a/VAL-OPP-003-missing-required-validation.png",
+          "opportunities/group-a/VAL-OPP-003-negative-amount-validation.png",
+          "opportunities/group-a/VAL-OPP-003-non-numeric-amount-validation.png",
+          "opportunities/group-a/VAL-OPP-003-past-close-date-handling.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Form validation checks were primarily client-side observations; backend remained unavailable (500)"
+      },
+      "issues": "Validation behavior did not satisfy assertion requirements: inline required errors not visible, and invalid amount inputs were not rejected as required."
+    },
+    {
+      "id": "VAL-OPP-004",
+      "title": "Edit Opportunity — Modify and Save",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Open opportunities list to locate a record for edit",
+          "expected": "Existing opportunities visible with editable records",
+          "observed": "List showed retry-only error state and no records"
+        },
+        {
+          "action": "Attempt to enter edit flow",
+          "expected": "Edit form opens and allows save/cancel verification",
+          "observed": "No editable opportunity was available"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-a/VAL-OPP-004-edit-blocked-no-opps.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/opportunities -> 500 (see opportunities/group-a/network-evidence.txt)"
+      },
+      "issues": "Blocked because opportunity data failed to load from API, so edit/cancel persistence behavior could not be tested."
+    },
+    {
+      "id": "VAL-OPP-005",
+      "title": "Delete Opportunity with Confirmation",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Open list and Kanban views to locate deletable opportunity",
+          "expected": "Opportunity cards/rows available and delete action reachable",
+          "observed": "Kanban/list showed retry-only error state with no opportunities"
+        },
+        {
+          "action": "Trigger delete confirmation flow",
+          "expected": "Confirmation dialog then deletion verification in list/Kanban/404",
+          "observed": "Delete flow could not be initiated due missing records"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-a/VAL-OPP-005-delete-blocked-kanban.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/opportunities -> 500 (see opportunities/group-a/network-evidence.txt)"
+      },
+      "issues": "Blocked by data/API outage; no opportunity available to delete and verify confirmation/404 behavior."
+    },
+    {
+      "id": "VAL-OPP-006",
+      "title": "List View — Display, Search, Sort, and Pagination",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Open list view",
+          "expected": "Table with required columns and rows renders",
+          "observed": "Only filter controls and Retry button rendered; no opportunity table rows"
+        },
+        {
+          "action": "Apply search/stage filters and retry load",
+          "expected": "Filtered/sorted paginated results available",
+          "observed": "Requests fired but list remained in error state"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-a/VAL-OPP-006-list-search-sort-blocked.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Repeated GET /api/opportunities requests observed from UI; direct curl confirms endpoint returns 500 (see opportunities/group-a/network-evidence.txt)"
+      },
+      "issues": "Blocked by backend failure; could not validate row rendering, sorting, pagination, or row navigation."
+    },
+    {
+      "id": "VAL-OPP-007",
+      "title": "Move Opportunity Forward One Stage",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Open Kanban view and locate a Prospect opportunity",
+          "expected": "At least one deal available for stage advancement",
+          "observed": "No cards loaded; only Retry action present"
+        },
+        {
+          "action": "Advance opportunity Prospect -> Discovery and verify probability/history",
+          "expected": "Stage updates to Discovery, probability=15%, stage history entry created",
+          "observed": "Could not execute due absence of loadable opportunities"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-a/VAL-OPP-007-stage-advance-blocked.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/opportunities -> 500 (see opportunities/group-a/network-evidence.txt)"
+      },
+      "issues": "Blocked by inability to load any opportunity record from backend."
+    },
+    {
+      "id": "VAL-OPP-008",
+      "title": "Move Through All Stages Sequentially",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Prepare opportunity for sequential stage transitions",
+          "expected": "Opportunity available to move across all stages and backward",
+          "observed": "No opportunities available in UI due load failure"
+        },
+        {
+          "action": "Execute stage progression and backward move validations",
+          "expected": "Probability updates correctly at each stage and backward transition",
+          "observed": "Could not execute because no editable opportunities were present"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-a/VAL-OPP-008-sequential-stage-blocked.png"
+        ],
+        "consoleErrors": "none",
+        "network": "GET /api/opportunities -> 500 (see opportunities/group-a/network-evidence.txt)"
+      },
+      "issues": "Blocked by backend/API outage preventing retrieval of opportunity data required for stage movement tests."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser network filtering initially returned no output for targeted patterns during some steps.",
+      "resolved": true,
+      "resolution": "Used unfiltered agent-browser network log plus direct curl requests to capture endpoint status and error payload evidence.",
+      "affectedAssertions": [
+        "VAL-OPP-001",
+        "VAL-OPP-002",
+        "VAL-OPP-004",
+        "VAL-OPP-005",
+        "VAL-OPP-006",
+        "VAL-OPP-007",
+        "VAL-OPP-008"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "description": "Core opportunities/accounts APIs fail with MongoDB SRV resolution error (`querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net`).",
+      "affectedAssertions": [
+        "VAL-OPP-001",
+        "VAL-OPP-002",
+        "VAL-OPP-004",
+        "VAL-OPP-005",
+        "VAL-OPP-006",
+        "VAL-OPP-007",
+        "VAL-OPP-008"
+      ],
+      "quickFixAttempted": "Retried from UI (Retry control), repeated UI requests, and direct curl checks (GET/POST opportunities, GET accounts, POST seed); all returned 500 with same ENOTFOUND error."
+    }
+  ],
+  "summary": "Tested 8 assigned opportunity assertions: 0 passed, 1 failed (VAL-OPP-003 validation behavior), 7 blocked by backend MongoDB connectivity failures preventing data-backed opportunity flows."
+}

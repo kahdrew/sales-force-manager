@@ -1,0 +1,157 @@
+{
+  "milestone": "opportunities",
+  "round": 1,
+  "status": "fail",
+  "assertionsSummary": {
+    "total": 32,
+    "passed": 0,
+    "failed": 1,
+    "blocked": 31
+  },
+  "passedAssertions": [],
+  "failedAssertions": [
+    {
+      "id": "VAL-OPP-003",
+      "reason": "Validation behavior did not satisfy assertion requirements: inline required errors not visible, and invalid amount inputs were not rejected as required."
+    }
+  ],
+  "blockedAssertions": [
+    {
+      "id": "VAL-OPP-001",
+      "blockedBy": "Blocked by backend database connectivity failure (querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net), preventing account resolution and successful create path validation."
+    },
+    {
+      "id": "VAL-OPP-002",
+      "blockedBy": "Blocked by backend connectivity failure; end-to-end persistence and detail-page verification could not be completed."
+    },
+    {
+      "id": "VAL-OPP-004",
+      "blockedBy": "Blocked because opportunity data failed to load from API, so edit/cancel persistence behavior could not be tested."
+    },
+    {
+      "id": "VAL-OPP-005",
+      "blockedBy": "Blocked by data/API outage; no opportunity available to delete and verify confirmation/404 behavior."
+    },
+    {
+      "id": "VAL-OPP-006",
+      "blockedBy": "Blocked by backend failure; could not validate row rendering, sorting, pagination, or row navigation."
+    },
+    {
+      "id": "VAL-OPP-007",
+      "blockedBy": "Blocked by inability to load any opportunity record from backend."
+    },
+    {
+      "id": "VAL-OPP-008",
+      "blockedBy": "Blocked by backend/API outage preventing retrieval of opportunity data required for stage movement tests."
+    },
+    {
+      "id": "VAL-OPP-009",
+      "blockedBy": "Blocked by database connectivity failure, so no opportunity record can be loaded or transitioned to generate stage history entries."
+    },
+    {
+      "id": "VAL-OPP-010",
+      "blockedBy": "Blocked because no persisted opportunity can be created/loaded to exercise stage gate behavior."
+    },
+    {
+      "id": "VAL-OPP-011",
+      "blockedBy": "Blocked by inability to create or fetch an opportunity record required for Closed Won/Closed Lost and reopen flow."
+    },
+    {
+      "id": "VAL-OPP-012",
+      "blockedBy": "Blocked by failed opportunity-detail load; MEDDPICC tab and components cannot be accessed."
+    },
+    {
+      "id": "VAL-OPP-013",
+      "blockedBy": "Blocked because MEDDPICC data cannot be loaded or saved while DB connection fails."
+    },
+    {
+      "id": "VAL-OPP-014",
+      "blockedBy": "Blocked by backend outage preventing metrics CRUD/scoring verification."
+    },
+    {
+      "id": "VAL-OPP-015",
+      "blockedBy": "Blocked by failed database connectivity preventing MEDDPICC economic buyer CRUD/scoring checks."
+    },
+    {
+      "id": "VAL-OPP-016",
+      "blockedBy": "Blocked by backend DB resolution error, preventing decision-criteria CRUD/scoring validation."
+    },
+    {
+      "id": "VAL-OPP-017",
+      "blockedBy": "Blocked by backend database connectivity (MongoDB SRV host resolution failure), preventing access to any opportunity detail MEDDPICC sections."
+    },
+    {
+      "id": "VAL-OPP-018",
+      "blockedBy": "Blocked before reaching MEDDPICC Paper Process/Implicate Pain sections due unresolved database connection failure."
+    },
+    {
+      "id": "VAL-OPP-019",
+      "blockedBy": "Blocked by backend failure; Champion/Competition UI on opportunity detail was unreachable."
+    },
+    {
+      "id": "VAL-OPP-020",
+      "blockedBy": "Blocked because no opportunity detail page could be reached; CoTM tab accessibility and section checks could not be executed."
+    },
+    {
+      "id": "VAL-OPP-021",
+      "blockedBy": "Blocked by unresolved database host lookup failure preventing all CoTM Required Capabilities validation."
+    },
+    {
+      "id": "VAL-OPP-022",
+      "blockedBy": "Blocked before reaching CoTM PBO UI due opportunities backend outage."
+    },
+    {
+      "id": "VAL-OPP-023",
+      "blockedBy": "Blocked by backend/database resolution failure; could not validate NC CRUD persistence."
+    },
+    {
+      "id": "VAL-OPP-024",
+      "blockedBy": "Blocked by MongoDB SRV DNS failure, so CoTM metrics and scenario persistence could not be executed."
+    },
+    {
+      "id": "VAL-OPP-025",
+      "blockedBy": "Blocked by MongoDB SRV DNS resolution failure; opportunity detail data cannot load, so Discovery Questions CRUD/reorder cannot be exercised."
+    },
+    {
+      "id": "VAL-OPP-026",
+      "blockedBy": "Blocked by backend data fetch failure (MongoDB SRV host unresolved), preventing Kanban column rendering validation."
+    },
+    {
+      "id": "VAL-OPP-027",
+      "blockedBy": "Blocked because opportunities fail to load; no Kanban cards are available for drag-and-drop tests."
+    },
+    {
+      "id": "VAL-OPP-028",
+      "blockedBy": "Blocked by failed opportunities API; card-level UI cannot be validated without loaded records."
+    },
+    {
+      "id": "VAL-OPP-029",
+      "blockedBy": "Blocked by API 500 responses; filter result behavior cannot be observed without loaded Kanban data."
+    },
+    {
+      "id": "VAL-OPP-030",
+      "blockedBy": "Blocked because opportunity detail cannot load from backend; tab accessibility and persistence cannot be evaluated."
+    },
+    {
+      "id": "VAL-OPP-031",
+      "blockedBy": "Blocked: account lookup and opportunity creation are backend-dependent and currently failing due MongoDB SRV DNS error, preventing persistence/display validation for boundary values."
+    },
+    {
+      "id": "VAL-OPP-032",
+      "blockedBy": "Blocked by backend outage. Empty-state and duplicate-name behavior cannot be conclusively validated while opportunities endpoints fail with MongoDB SRV resolution errors."
+    }
+  ],
+  "appliedUpdates": [],
+  "previousRound": null,
+  "generatedAt": "2026-04-17T05:04:21Z",
+  "flowReports": [
+    ".factory/validation/opportunities/user-testing/flows/group-a.json",
+    ".factory/validation/opportunities/user-testing/flows/group-b.json",
+    ".factory/validation/opportunities/user-testing/flows/group-c.json",
+    ".factory/validation/opportunities/user-testing/flows/group-d.json"
+  ],
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "groupId": "group-b",
+  "testedAt": "2026-04-17T05:02:31Z",
+  "isolation": {
+    "appUrl": "http://localhost:3100",
+    "missionDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067",
+    "evidenceDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067/evidence/opportunities/group-b",
+    "browserSession": "group-b-opp",
+    "assignedAssertions": [
+      "VAL-OPP-009",
+      "VAL-OPP-010",
+      "VAL-OPP-011",
+      "VAL-OPP-012",
+      "VAL-OPP-013",
+      "VAL-OPP-014",
+      "VAL-OPP-015",
+      "VAL-OPP-016"
+    ]
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "curl"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-OPP-009",
+      "title": "Stage History Tracks All Changes",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Open /opportunities",
+          "expected": "Existing opportunities are available to open and inspect stage history after transitions",
+          "observed": "Page shows \"Failed to load opportunities\" and Retry; no rows available for stage-transition testing"
+        },
+        {
+          "action": "Open /opportunities/507f1f77bcf86cd799439011",
+          "expected": "Opportunity detail renders stage history section",
+          "observed": "Detail view shows \"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\" and \"The opportunity you're looking for doesn't exist or couldn't be loaded.\""
+        },
+        {
+          "action": "GET /api/opportunities/507f1f77bcf86cd799439011",
+          "expected": "200 with opportunity payload including stageHistory",
+          "observed": "500 Internal Server Error: {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-b/VAL-OPP-009-opportunities-page.png",
+          "opportunities/group-b/VAL-OPP-009-stage-history-blocked.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "GET /api/opportunities -> 500; GET /api/opportunities/507f1f77bcf86cd799439011 -> 500 (querySrv ENOTFOUND)"
+      },
+      "issues": "Blocked by database connectivity failure, so no opportunity record can be loaded or transitioned to generate stage history entries."
+    },
+    {
+      "id": "VAL-OPP-010",
+      "title": "Exit Criteria Validation Before Stage Advancement",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Open New Opportunity modal from /opportunities and fill required visible fields",
+          "expected": "Create an opportunity and then test stage advancement blocking/unblocking by exit criteria",
+          "observed": "Account selection cannot be completed due missing account data; form shows \"Account is required\" and creation cannot proceed"
+        },
+        {
+          "action": "PUT /api/opportunities/000000000000000000000000/stage",
+          "expected": "API validates exit criteria and returns unmetCriteria/updated stage depending on data",
+          "observed": "500 Internal Server Error: {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-b/VAL-OPP-010-new-opportunity-form.png",
+          "opportunities/group-b/VAL-OPP-010-exit-criteria-blocked-prereq.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "GET /api/accounts -> 500; PUT /api/opportunities/000000000000000000000000/stage -> 500 (querySrv ENOTFOUND)"
+      },
+      "issues": "Blocked because no persisted opportunity can be created/loaded to exercise stage gate behavior."
+    },
+    {
+      "id": "VAL-OPP-011",
+      "title": "Move to Closed Won and Closed Lost",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Attempt to create/load an opportunity for close-state transitions",
+          "expected": "Move to Closed Won (100%) and Closed Lost (0% with required loss reason), then reopen",
+          "observed": "Opportunity creation and loading blocked by backend DB resolution failure"
+        },
+        {
+          "action": "PUT /api/opportunities/000000000000000000000000/stage",
+          "expected": "Stage transition response supporting closed state behavior",
+          "observed": "500 Internal Server Error: {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-b/VAL-OPP-011-create-attempt-blocked.png",
+          "opportunities/group-b/VAL-OPP-011-closed-stages-blocked-prereq.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "PUT /api/opportunities/000000000000000000000000/stage -> 500 (querySrv ENOTFOUND)"
+      },
+      "issues": "Blocked by inability to create or fetch an opportunity record required for Closed Won/Closed Lost and reopen flow."
+    },
+    {
+      "id": "VAL-OPP-012",
+      "title": "MEDDPICC Tab Accessible with All 8 Components",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Open opportunity detail route",
+          "expected": "MEDDPICC tab is visible and shows all 8 components",
+          "observed": "Opportunity detail does not load; error state shown instead of tabbed detail UI"
+        },
+        {
+          "action": "GET /api/opportunities/507f1f77bcf86cd799439011",
+          "expected": "200 with detail data allowing MEDDPICC tab render",
+          "observed": "500 Internal Server Error: {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-b/VAL-OPP-012-opportunity-detail-blocked.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "GET /api/opportunities/507f1f77bcf86cd799439011 -> 500 (querySrv ENOTFOUND)"
+      },
+      "issues": "Blocked by failed opportunity-detail load; MEDDPICC tab and components cannot be accessed."
+    },
+    {
+      "id": "VAL-OPP-013",
+      "title": "MEDDPICC Overall Completion Percentage",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Attempt to access MEDDPICC view on opportunity detail",
+          "expected": "Observe 0% -> incremental -> 100% completion updates with persistence",
+          "observed": "Opportunity detail is unavailable due backend error; completion UI not reachable"
+        },
+        {
+          "action": "PUT /api/opportunities/000000000000000000000000/meddpicc",
+          "expected": "Persist MEDDPICC updates for scoring verification",
+          "observed": "500 Internal Server Error: {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-b/VAL-OPP-013-meddpicc-percentage-blocked.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "PUT /api/opportunities/000000000000000000000000/meddpicc -> 500 (querySrv ENOTFOUND)"
+      },
+      "issues": "Blocked because MEDDPICC data cannot be loaded or saved while DB connection fails."
+    },
+    {
+      "id": "VAL-OPP-014",
+      "title": "Metrics — CRUD and Scoring",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Attempt to access Metrics component in MEDDPICC tab",
+          "expected": "Create/edit metric data and score component",
+          "observed": "MEDDPICC UI unreachable because opportunity detail cannot load"
+        },
+        {
+          "action": "PUT /api/opportunities/000000000000000000000000/meddpicc with metrics payload",
+          "expected": "Persist metric CRUD/scoring data",
+          "observed": "500 Internal Server Error: {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-b/VAL-OPP-014-metrics-blocked.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "PUT /api/opportunities/000000000000000000000000/meddpicc -> 500 (querySrv ENOTFOUND)"
+      },
+      "issues": "Blocked by backend outage preventing metrics CRUD/scoring verification."
+    },
+    {
+      "id": "VAL-OPP-015",
+      "title": "Economic Buyer — CRUD and Scoring",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Attempt to access Economic Buyer component in MEDDPICC tab",
+          "expected": "Enter/edit buyer fields and score component with persistence",
+          "observed": "Opportunity detail and MEDDPICC tab unavailable due DB error"
+        },
+        {
+          "action": "PUT /api/opportunities/000000000000000000000000/meddpicc",
+          "expected": "Persist economic buyer component updates",
+          "observed": "500 Internal Server Error: {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-b/VAL-OPP-015-economic-buyer-blocked.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "PUT /api/opportunities/000000000000000000000000/meddpicc -> 500 (querySrv ENOTFOUND)"
+      },
+      "issues": "Blocked by failed database connectivity preventing MEDDPICC economic buyer CRUD/scoring checks."
+    },
+    {
+      "id": "VAL-OPP-016",
+      "title": "Decision Criteria — CRUD and Scoring",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Attempt to access Decision Criteria component in MEDDPICC tab",
+          "expected": "Add/edit/delete multiple criteria and score component",
+          "observed": "Opportunity detail page does not load; Decision Criteria UI cannot be reached"
+        },
+        {
+          "action": "PUT /api/opportunities/000000000000000000000000/meddpicc",
+          "expected": "Persist Decision Criteria changes",
+          "observed": "500 Internal Server Error: {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "opportunities/group-b/VAL-OPP-016-decision-criteria-blocked.png"
+        ],
+        "consoleErrors": "none (agent-browser errors --json => [])",
+        "network": "PUT /api/opportunities/000000000000000000000000/meddpicc -> 500 (querySrv ENOTFOUND)"
+      },
+      "issues": "Blocked by backend DB resolution error, preventing decision-criteria CRUD/scoring validation."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "agent-browser network capture returned \"No requests captured\" for this run.",
+      "resolved": true,
+      "resolution": "Captured endpoint request/response evidence with curl against localhost API routes.",
+      "affectedAssertions": [
+        "VAL-OPP-009",
+        "VAL-OPP-010",
+        "VAL-OPP-011",
+        "VAL-OPP-012",
+        "VAL-OPP-013",
+        "VAL-OPP-014",
+        "VAL-OPP-015",
+        "VAL-OPP-016"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "description": "MongoDB Atlas SRV host is not resolvable in this environment; API routes return querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net.",
+      "affectedAssertions": [
+        "VAL-OPP-009",
+        "VAL-OPP-010",
+        "VAL-OPP-011",
+        "VAL-OPP-012",
+        "VAL-OPP-013",
+        "VAL-OPP-014",
+        "VAL-OPP-015",
+        "VAL-OPP-016"
+      ],
+      "quickFixAttempted": "Retried UI loading, retried list/detail/API requests, attempted seed via POST /api/seed; all still failed with same DB resolution error."
+    }
+  ],
+  "summary": "Tested 8 assigned opportunities assertions (VAL-OPP-009 through VAL-OPP-016): 0 passed, 0 failed, 8 blocked by MongoDB connectivity failure."
+}
