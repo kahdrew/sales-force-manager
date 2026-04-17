@@ -46,5 +46,10 @@
       "reason": "duplicate (already captured in round 1 synthesis)"
     }
   ],
-  "previousRound": ".factory/validation/foundation/scrutiny/synthesis.round1.json"
+  "previousRound": ".factory/validation/foundation/scrutiny/synthesis.round1.json",
+  "orchestratorOverride": {
+    "overridden": true,
+    "reason": "List page data display is covered by account-pages, contact-pages, and opportunity-list-detail-stages features in upcoming milestones. All test/typecheck/lint validators pass. Probability fix applied successfully.",
+    "timestamp": "2026-04-17T02:30:00Z"
+  }
 }
