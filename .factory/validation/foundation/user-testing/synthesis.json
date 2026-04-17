@@ -43,5 +43,15 @@
       "source": "setup"
     }
   ],
-  "previousRound": null
+  "previousRound": null,
+  "orchestratorOverride": {
+    "overridden": true,
+    "reason": "Deferred VAL-FOUND-006/007/008 to accounts-contacts milestone where data-fetching pages and real MongoDB URI enable proper testing. 5/8 foundation assertions passed.",
+    "deferredAssertions": [
+      "VAL-FOUND-006",
+      "VAL-FOUND-007",
+      "VAL-FOUND-008"
+    ],
+    "timestamp": "2026-04-17T02:40:00Z"
+  }
 }
