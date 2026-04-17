@@ -51,11 +51,10 @@ describe("Pipeline Page", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders placeholder", () => {
+  it("renders loading skeleton initially", () => {
     render(<PipelinePage />);
-    expect(
-      screen.getByText("Pipeline dashboard coming soon")
-    ).toBeInTheDocument();
+    const skeletons = document.querySelectorAll(".animate-pulse");
+    expect(skeletons.length).toBeGreaterThan(0);
   });
 });
 
