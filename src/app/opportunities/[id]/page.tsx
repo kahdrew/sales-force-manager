@@ -15,6 +15,7 @@ import {
   XCircle,
   Trophy,
   AlertCircle,
+  Calendar,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -111,6 +112,94 @@ function checkExitCriteria(
     }
     return { label: c.label, met };
   });
+}
+
+interface MeetingRowItem {
+  _id: string;
+  title: string;
+  type: string;
+  dateTime: string;
+  duration: number;
+  attendees: { _id: string; name: string }[];
+}
+
+function getMeetingTypeBadgeClass(type: string) {
+  switch (type) {
+    case "Discovery": return "bg-sky-100 text-sky-800 border-sky-200";
+    case "Demo": return "bg-violet-100 text-violet-800 border-violet-200";
+    case "POC Review": return "bg-amber-100 text-amber-800 border-amber-200";
+    case "Business Case": return "bg-orange-100 text-orange-800 border-orange-200";
+    case "Negotiation": return "bg-rose-100 text-rose-800 border-rose-200";
+    case "QBR": return "bg-emerald-100 text-emerald-800 border-emerald-200";
+    case "Internal": return "bg-zinc-100 text-zinc-700 border-zinc-200";
+    default: return "";
+  }
+}
+
+function OpportunityMeetingsSection({ opportunityId }: { opportunityId: string }) {
+  const [meetings, setMeetings] = useState<MeetingRowItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch(`/api/meetings?opportunityId=${opportunityId}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.meetings) setMeetings(data.meetings);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, [opportunityId]);
+
+  if (loading) {
+    return <Card><CardContent className="py-6"><Skeleton className="h-20 w-full" /></CardContent></Card>;
+  }
+
+  if (meetings.length === 0) {
+    return (
+      <Card>
+        <CardContent className="py-12 text-center">
+          <Calendar className="mx-auto h-8 w-8 text-zinc-300" />
+          <p className="mt-2 text-sm text-zinc-500">No meetings linked to this opportunity</p>
+          <p className="mt-1 text-xs text-zinc-400">Create a meeting and link it to this opportunity.</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg">
+          <Calendar className="mr-2 inline h-5 w-5" />
+          Meetings ({meetings.length})
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ul className="divide-y divide-zinc-100">
+          {meetings.map((m) => (
+            <li key={m._id} className="py-3">
+              <Link href={`/meetings/${m._id}`} className="block hover:bg-zinc-50 -mx-2 px-2 py-1 rounded">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-zinc-900">{m.title}</span>
+                    <Badge variant="outline" className={`text-xs ${getMeetingTypeBadgeClass(m.type)}`}>{m.type}</Badge>
+                  </div>
+                  <span className="text-xs text-zinc-500">
+                    {new Date(m.dateTime).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
+                  </span>
+                </div>
+                {m.attendees.length > 0 && (
+                  <p className="mt-1 text-xs text-zinc-500">
+                    👥 {m.attendees.map((a) => a.name).join(", ")}
+                  </p>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  );
 }
 
 export default function OpportunityDetailPage() {
@@ -824,13 +913,7 @@ export default function OpportunityDetailPage() {
         </TabsContent>
 
         <TabsContent value="activities" className="overflow-y-auto">
-          <Card>
-            <CardContent className="py-12 text-center">
-              <p className="text-sm text-zinc-500">
-                Activities tab will be available in a future update.
-              </p>
-            </CardContent>
-          </Card>
+          <OpportunityMeetingsSection opportunityId={opportunity._id} />
         </TabsContent>
 
         <TabsContent value="action-plan" className="overflow-y-auto">
