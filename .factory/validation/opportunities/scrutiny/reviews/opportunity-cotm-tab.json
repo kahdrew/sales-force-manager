@@ -1,0 +1,34 @@
+{
+  "featureId": "opportunity-cotm-tab",
+  "reviewedAt": "2026-04-17T04:38:07Z",
+  "commitId": "9d1aecf",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "The CoTM tab implementation covers the required seven sections, integrates into the opportunity detail tabs, and wires CRUD/reorder operations to the existing PUT CoTM API. I found two non-blocking error-state issues in save handling.",
+    "issues": [
+      {
+        "file": "src/components/opportunities/CotmTab.tsx",
+        "line": 347,
+        "severity": "non_blocking",
+        "description": "Section lists are initialized from props once and then updated optimistically before API success (e.g., setItems(updated) before onSave). There is no rollback/resync path when PUT fails (see save error branch at lines 186-189), so the UI can temporarily show unsaved data until remount/refresh."
+      },
+      {
+        "file": "src/components/opportunities/CotmTab.tsx",
+        "line": 1194,
+        "severity": "non_blocking",
+        "description": "Scenario save clears dirty state immediately after dispatching save (setIsDirty(false)) and the Save button is disabled when !isDirty (line 1214). If the request fails, users cannot immediately retry the same text without making another edit first."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The fullstack-worker skill requires tests-first TDD and manual verification, but this run implemented CotmTab before adding tests and did not show manual curl/UI verification. Despite that, handoff marked procedure as fully followed.",
+      "evidence": "Skill requirements: .factory/skills/fullstack-worker/SKILL.md lines 34-36 and 66-69. Transcript order: /Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067/worker-transcripts.jsonl line 21 contains \"Let me build the CoTM tab component\" before \"Now let me write tests for the CotmTab component\". Handoff metadata: .../handoffs/2026-04-17T04-22-23-995Z__opportunity-cotm-tab__36328613-bcfd-4d22-a958-c210b0ab0a14.json lines 106-107 shows followedProcedure=true with no deviations."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed commit 9d1aecf for opportunity-cotm-tab and confirmed core feature scope is implemented. Marked PASS with two non-blocking save/error-state UX issues and one skills shared-state observation."
+}

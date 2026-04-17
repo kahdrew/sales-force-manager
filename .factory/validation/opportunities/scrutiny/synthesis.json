@@ -1,0 +1,81 @@
+{
+  "milestone": "opportunities",
+  "round": 1,
+  "status": "fail",
+  "validatorsRun": {
+    "test": {
+      "passed": true,
+      "command": "npx vitest run --reporter=verbose",
+      "exitCode": 0
+    },
+    "typecheck": {
+      "passed": true,
+      "command": "npx tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "passed": true,
+      "command": "npm run lint",
+      "exitCode": 0
+    }
+  },
+  "reviewsSummary": {
+    "total": 5,
+    "passed": 2,
+    "failed": 3,
+    "failedFeatures": [
+      "opportunity-crud-api",
+      "opportunity-list-detail-stages",
+      "opportunity-kanban-and-polish"
+    ]
+  },
+  "blockingIssues": [
+    {
+      "featureId": "opportunity-crud-api",
+      "severity": "blocking",
+      "description": "Stage updates can bypass transition invariants because generic PUT /api/opportunities/:id accepts direct stage updates, skipping exit-criteria enforcement, probability recalculation, stage-history append, and Closed Lost loss-reason requirements."
+    },
+    {
+      "featureId": "opportunity-crud-api",
+      "severity": "blocking",
+      "description": "The stage transition endpoint accepts `skipExitCriteria`, allowing clients to bypass required exit-criteria validation."
+    },
+    {
+      "featureId": "opportunity-crud-api",
+      "severity": "blocking",
+      "description": "Opportunity create does not enforce `stage` as required and silently defaults to Prospect when omitted."
+    },
+    {
+      "featureId": "opportunity-list-detail-stages",
+      "severity": "blocking",
+      "description": "Stage sorting is lexicographic instead of canonical pipeline order, violating stage-sort behavior requirements."
+    },
+    {
+      "featureId": "opportunity-kanban-and-polish",
+      "severity": "blocking",
+      "description": "Inactive tabs are unmounted, causing unsaved MEDDPICC/CoTM local form state loss when switching tabs, which violates tab data persistence expectations."
+    }
+  ],
+  "appliedUpdates": [],
+  "suggestedGuidanceUpdates": [
+    {
+      "target": "fullstack-worker skill",
+      "suggestion": "Align procedure and enforcement for tests-first and manual verification. Either enforce these checks in handoff validation or revise skill wording to match practical expectations.",
+      "evidence": "All opportunities feature reviews observed transcript/handoff mismatch with current skill guidance: implementation often precedes tests, manual verification commands are absent, and handoffs still report followedProcedure=true.",
+      "isSystemic": true
+    },
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Add explicit guidance that opportunity stage sorting must use canonical pipeline order (not lexical database sorting).",
+      "evidence": "A blocking failure in `opportunity-list-detail-stages` came from lexicographic stage sorting despite the validation contract requiring pipeline-order sorting.",
+      "isSystemic": false
+    }
+  ],
+  "rejectedObservations": [
+    {
+      "observation": "Repeated skill-procedure mismatch observations across individual feature reviews.",
+      "reason": "duplicate (captured once in suggestedGuidanceUpdates)"
+    }
+  ],
+  "previousRound": null
+}

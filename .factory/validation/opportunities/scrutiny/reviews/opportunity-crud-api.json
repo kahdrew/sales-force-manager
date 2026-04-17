@@ -1,0 +1,46 @@
+{
+  "featureId": "opportunity-crud-api",
+  "reviewedAt": "2026-04-17T04:37:28Z",
+  "commitId": "03b44ee78ad69110a927480eaa62dcb4399218d4",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The feature delivers the requested endpoints and broad test coverage, but key stage-transition constraints can be bypassed, which breaks required behavior for exit-criteria enforcement and stage integrity.",
+    "issues": [
+      {
+        "file": "src/app/api/opportunities/[id]/route.ts",
+        "line": 130,
+        "severity": "blocking",
+        "description": "Generic PUT allows direct `stage` updates via `findByIdAndUpdate(id, body, ...)`, bypassing the dedicated `/stage` endpoint logic (exit criteria checks, Closed Lost lossReason enforcement, and stage history append). This violates expected behavior that stage changes are validated and tracked."
+      },
+      {
+        "file": "src/app/api/opportunities/[id]/stage/route.ts",
+        "line": 131,
+        "severity": "blocking",
+        "description": "Exit-criteria validation is client-bypassable through `skipExitCriteria`. A caller can set `skipExitCriteria: true` and advance stages without meeting criteria, contradicting the requirement that stage changes validate and block on unmet exit criteria."
+      },
+      {
+        "file": "src/app/api/opportunities/route.ts",
+        "line": 221,
+        "severity": "blocking",
+        "description": "POST create does not enforce `stage` as required; it defaults to `Prospect` when absent. Feature description explicitly requires create validation to include stage (`...name, accountId, amount, closeDate, stage required...`)."
+      },
+      {
+        "file": "src/app/api/opportunities/[id]/route.ts",
+        "line": 32,
+        "severity": "non_blocking",
+        "description": "Detail GET assumes populated `accountId` is always non-null (`opportunity.accountId._id || opportunity.accountId`). If referenced account is missing, this can throw before response construction and degrade to 500 instead of graceful handling."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The fullstack-worker procedure appears out of sync with observed execution/reporting rigor: skill requires TDD red phase and manual curl verification, but transcript/handoff for this feature shows route implementation created before tests and verification commands include only vitest/tsc/lint.",
+      "evidence": ".factory/skills/fullstack-worker/SKILL.md (Step 3 and Step 7) vs worker transcript skeleton order (`Create` route files before test file creation) and handoff.verification.commandsRun (no curl/manual checks listed)."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Review failed due to blocking gaps in stage-transition enforcement: stage can be changed outside the stage endpoint, stage exit criteria can be skipped via request flag, and POST does not enforce stage as required by feature description. One additional non-blocking null-dereference risk exists in detail GET contact lookup."
+}

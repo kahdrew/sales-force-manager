@@ -1,0 +1,45 @@
+{
+  "featureId": "opportunity-list-detail-stages",
+  "reviewedAt": "2026-04-17T04:39:11Z",
+  "commitId": "720e8d2b9657205e0cd1de4aa256896c35e2a79a",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "Core list/detail UI is substantial, but two blocking behaviors violate opportunity stage requirements: stage sorting is lexicographic (not pipeline-ordered), and edit-form stage changes bypass stage-transition safeguards/history/loss-reason flow.",
+    "issues": [
+      {
+        "file": "src/app/api/opportunities/route.ts",
+        "line": 117,
+        "severity": "blocking",
+        "description": "Stage sorting uses generic string sort (`sort: { stage: 1|-1 }`), so the Stage column is ordered alphabetically instead of pipeline order (Prospect \u2192 Discovery \u2192 ...). This does not satisfy VAL-OPP-006's pipeline-ordered stage sorting requirement."
+      },
+      {
+        "file": "src/components/opportunities/OpportunityFormDialog.tsx",
+        "line": 425,
+        "severity": "blocking",
+        "description": "The edit form allows changing `stage` and submits via `PUT /api/opportunities/:id` (see `handleSubmit`), which updates stage directly without stage-route logic. In `src/app/api/opportunities/[id]/route.ts:130`, this path does not append stage history, recalculate probability, or enforce Closed Lost loss-reason requirements, bypassing the intended stage progression behavior."
+      },
+      {
+        "file": "src/__tests__/app/pages.test.tsx",
+        "line": 40,
+        "severity": "non_blocking",
+        "description": "The suite comments that opportunities page tests moved to `opportunities-page.test.tsx`, but no such test file exists in this commit tree. Critical list/detail/stage flows introduced by this feature remain untested at component/page level."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The `fullstack-worker` skill procedure is marked as followed, but transcript evidence shows deviations (implementation before tests; no manual curl/UI verification steps from the skill). This suggests either procedure drift or unreliable skillFeedback reporting.",
+      "evidence": "Skill file `.factory/skills/fullstack-worker/SKILL.md` requires tests-first (Step 3) and manual verification (Step 7). Transcript skeleton for session `690bedfe-56a4-4c24-8cf1-f23e50d58b7a` shows multiple Create/Edit calls before new tests were added, and only vitest/tsc/lint commands were run (no curl/manual verification commands)."
+    },
+    {
+      "area": "conventions",
+      "observation": "Pipeline-order sorting for stages is required by validation contract but not captured in shared coding conventions/library guidance, making lexicographic sorting an easy miss.",
+      "evidence": "Mission validation contract `validation-contract.md` (VAL-OPP-006) explicitly requires stage sorting in pipeline order, while implementation uses generic DB sort in `src/app/api/opportunities/route.ts:117-120` with no pipeline-order helper documented in AGENTS/library docs."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Review failed with two blocking issues: stage sort order is not pipeline-based, and edit-form stage changes bypass stage-transition invariants (history/probability/loss-reason enforcement). One non-blocking test coverage gap was also found."
+}

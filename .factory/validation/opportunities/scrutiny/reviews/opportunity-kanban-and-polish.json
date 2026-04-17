@@ -1,0 +1,40 @@
+{
+  "featureId": "opportunity-kanban-and-polish",
+  "reviewedAt": "2026-04-17T04:38:00Z",
+  "commitId": "4f5300c",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The Kanban board and type-fix work are largely in place, but the detail-tab polish does not fully satisfy the requested tab behavior. Inactive tabs are unmounted, which breaks data persistence between tab switches.",
+    "issues": [
+      {
+        "file": "src/components/ui/tabs.tsx",
+        "line": 119,
+        "severity": "blocking",
+        "description": "TabsContent returns null when inactive (`if (activeTab !== value) return null;`), so tab panels unmount on every switch. MEDDPICC/CoTM forms keep in-progress edits in local component state (e.g., `src/components/opportunities/MeddpiccTab.tsx:432`, `src/components/opportunities/CotmTab.tsx:347`), so unsaved form data is dropped when users switch tabs. This conflicts with the feature requirement for data persistence between tab switches."
+      },
+      {
+        "file": "src/app/opportunities/[id]/page.tsx",
+        "line": 362,
+        "severity": "non_blocking",
+        "description": "Detail tabs add `overflow-y-auto` to each `TabsContent` (lines 362, 810, 818, 826, 836), but there is no constrained height container for those panels. In practice this does not create true independent tab scroll areas in normal page layout."
+      },
+      {
+        "file": "src/__tests__/components/opportunities/KanbanBoard.test.tsx",
+        "line": 1,
+        "severity": "non_blocking",
+        "description": "New Kanban tests do not cover stage-move API/loss-reason flow or forecast-category filtering (no `/stage` assertions and only owner filtering is exercised), so key interactions from the feature have limited automated coverage."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The fullstack-worker skill requires manual verification (curl/UI checks), but the feature handoff only recorded static validators.",
+      "evidence": "Skill procedure specifies manual verification at `.factory/skills/fullstack-worker/SKILL.md:66-72`; handoff verification in `/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067/handoffs/2026-04-17T04-33-51-651Z__opportunity-kanban-and-polish__6b3df22c-0032-48af-a405-25901ee446b3.json:13-14` lists only `commandsRun`."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed commit 4f5300c for feature `opportunity-kanban-and-polish`. Kanban implementation is substantial, but tab-state persistence in opportunity detail is not implemented due tab unmount behavior, so this review is marked fail."
+}
