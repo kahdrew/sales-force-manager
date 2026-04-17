@@ -1000,7 +1000,7 @@ describe('PUT /api/opportunities/:id/meddpicc', () => {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        metrics: { details: 'Revenue growth 30%', score: 7 },
+        metrics: { whatMeasured: 'Revenue growth', currentValue: '20%', targetValue: '30%', score: 3 },
       }),
     });
 
@@ -1008,8 +1008,10 @@ describe('PUT /api/opportunities/:id/meddpicc', () => {
     const data = await response.json();
 
     expect(response.status).toBe(200);
-    expect(data.meddpicc.metrics.details).toBe('Revenue growth 30%');
-    expect(data.meddpicc.metrics.score).toBe(7);
+    expect(data.meddpicc.metrics.whatMeasured).toBe('Revenue growth');
+    expect(data.meddpicc.metrics.currentValue).toBe('20%');
+    expect(data.meddpicc.metrics.targetValue).toBe('30%');
+    expect(data.meddpicc.metrics.score).toBe(3);
   });
 
   it('updates MEDDPICC economicBuyer', async () => {
@@ -1020,7 +1022,7 @@ describe('PUT /api/opportunities/:id/meddpicc', () => {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        economicBuyer: { name: 'CEO', title: 'Chief Executive', accessLevel: 'Direct', score: 8 },
+        economicBuyer: { name: 'CEO', title: 'Chief Executive', accessLevel: 'Direct', score: 3 },
       }),
     });
 
@@ -1030,7 +1032,7 @@ describe('PUT /api/opportunities/:id/meddpicc', () => {
     expect(response.status).toBe(200);
     expect(data.meddpicc.economicBuyer.name).toBe('CEO');
     expect(data.meddpicc.economicBuyer.accessLevel).toBe('Direct');
-    expect(data.meddpicc.economicBuyer.score).toBe(8);
+    expect(data.meddpicc.economicBuyer.score).toBe(3);
   });
 
   it('updates multiple MEDDPICC components at once', async () => {
@@ -1041,8 +1043,8 @@ describe('PUT /api/opportunities/:id/meddpicc', () => {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        champion: { name: 'VP Sales', title: 'VP', strength: 'Strong', score: 9 },
-        competition: { competitors: ['CompetitorA', 'CompetitorB'], strategy: 'Differentiate', score: 6 },
+        champion: { name: 'VP Sales', title: 'VP', strength: 'Strong', score: 3 },
+        competition: { competitors: [{ name: 'CompetitorA', position: 'Ahead' }, { name: 'CompetitorB', position: 'Even' }], score: 2 },
       }),
     });
 
@@ -1051,9 +1053,9 @@ describe('PUT /api/opportunities/:id/meddpicc', () => {
 
     expect(response.status).toBe(200);
     expect(data.meddpicc.champion.name).toBe('VP Sales');
-    expect(data.meddpicc.champion.score).toBe(9);
-    expect(data.meddpicc.competition.competitors).toEqual(['CompetitorA', 'CompetitorB']);
-    expect(data.meddpicc.competition.score).toBe(6);
+    expect(data.meddpicc.champion.score).toBe(3);
+    expect(data.meddpicc.competition.competitors).toEqual([{ name: 'CompetitorA', position: 'Ahead' }, { name: 'CompetitorB', position: 'Even' }]);
+    expect(data.meddpicc.competition.score).toBe(2);
   });
 
   it('preserves existing MEDDPICC data when updating one component', async () => {
@@ -1066,7 +1068,7 @@ describe('PUT /api/opportunities/:id/meddpicc', () => {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          metrics: { details: 'Revenue', score: 5 },
+          metrics: { whatMeasured: 'Revenue', score: 2 },
         }),
       }),
       createContext(opp._id.toString())
@@ -1078,7 +1080,7 @@ describe('PUT /api/opportunities/:id/meddpicc', () => {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          champion: { name: 'VP', score: 7 },
+          champion: { name: 'VP', score: 3 },
         }),
       }),
       createContext(opp._id.toString())
@@ -1088,11 +1090,11 @@ describe('PUT /api/opportunities/:id/meddpicc', () => {
 
     expect(response.status).toBe(200);
     // Metrics should still be preserved
-    expect(data.meddpicc.metrics.details).toBe('Revenue');
-    expect(data.meddpicc.metrics.score).toBe(5);
+    expect(data.meddpicc.metrics.whatMeasured).toBe('Revenue');
+    expect(data.meddpicc.metrics.score).toBe(2);
     // Champion should be updated
     expect(data.meddpicc.champion.name).toBe('VP');
-    expect(data.meddpicc.champion.score).toBe(7);
+    expect(data.meddpicc.champion.score).toBe(3);
   });
 
   it('returns 404 for non-existent opportunity', async () => {

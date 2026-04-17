@@ -13,8 +13,10 @@ export type OpportunityDocument = IOpportunity & Document;
 
 const MeddpiccMetricsSchema = new Schema(
   {
-    details: { type: String, default: '' },
-    score: { type: Number, default: 0, min: 0, max: 10 },
+    whatMeasured: { type: String, default: '' },
+    currentValue: { type: String, default: '' },
+    targetValue: { type: String, default: '' },
+    score: { type: Number, default: 0, min: 0, max: 3 },
   },
   { _id: false }
 );
@@ -24,39 +26,62 @@ const MeddpiccEconomicBuyerSchema = new Schema(
     name: { type: String, default: '' },
     title: { type: String, default: '' },
     accessLevel: { type: String, default: '' },
-    score: { type: Number, default: 0, min: 0, max: 10 },
+    score: { type: Number, default: 0, min: 0, max: 3 },
+  },
+  { _id: false }
+);
+
+const DecisionCriterionItemSchema = new Schema(
+  {
+    description: { type: String, default: '' },
+    weight: { type: String, default: '' },
+    ourRating: { type: String, default: '' },
+    competitorRating: { type: String, default: '' },
   },
   { _id: false }
 );
 
 const MeddpiccDecisionCriteriaSchema = new Schema(
   {
-    criteria: { type: [String], default: [] },
-    score: { type: Number, default: 0, min: 0, max: 10 },
+    criteria: { type: [DecisionCriterionItemSchema], default: [] },
+    score: { type: Number, default: 0, min: 0, max: 3 },
+  },
+  { _id: false }
+);
+
+const DecisionProcessStepSchema = new Schema(
+  {
+    description: { type: String, default: '' },
+    owner: { type: String, default: '' },
+    targetDate: { type: String, default: '' },
   },
   { _id: false }
 );
 
 const MeddpiccDecisionProcessSchema = new Schema(
   {
-    steps: { type: [String], default: [] },
-    score: { type: Number, default: 0, min: 0, max: 10 },
+    steps: { type: [DecisionProcessStepSchema], default: [] },
+    score: { type: Number, default: 0, min: 0, max: 3 },
   },
   { _id: false }
 );
 
 const MeddpiccPaperProcessSchema = new Schema(
   {
-    details: { type: String, default: '' },
-    score: { type: Number, default: 0, min: 0, max: 10 },
+    legal: { type: Boolean, default: false },
+    procurement: { type: Boolean, default: false },
+    security: { type: Boolean, default: false },
+    score: { type: Number, default: 0, min: 0, max: 3 },
   },
   { _id: false }
 );
 
 const MeddpiccImplicatePainSchema = new Schema(
   {
-    details: { type: String, default: '' },
-    score: { type: Number, default: 0, min: 0, max: 10 },
+    pain: { type: String, default: '' },
+    source: { type: String, default: '' },
+    quantified: { type: Boolean, default: false },
+    score: { type: Number, default: 0, min: 0, max: 3 },
   },
   { _id: false }
 );
@@ -66,16 +91,23 @@ const MeddpiccChampionSchema = new Schema(
     name: { type: String, default: '' },
     title: { type: String, default: '' },
     strength: { type: String, default: '' },
-    score: { type: Number, default: 0, min: 0, max: 10 },
+    score: { type: Number, default: 0, min: 0, max: 3 },
+  },
+  { _id: false }
+);
+
+const CompetitorEntrySchema = new Schema(
+  {
+    name: { type: String, default: '' },
+    position: { type: String, default: '' },
   },
   { _id: false }
 );
 
 const MeddpiccCompetitionSchema = new Schema(
   {
-    competitors: { type: [String], default: [] },
-    strategy: { type: String, default: '' },
-    score: { type: Number, default: 0, min: 0, max: 10 },
+    competitors: { type: [CompetitorEntrySchema], default: [] },
+    score: { type: Number, default: 0, min: 0, max: 3 },
   },
   { _id: false }
 );

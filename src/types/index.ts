@@ -160,8 +160,19 @@ export interface IContact {
 // Opportunity — MEDDPICC Subdoc
 // ============================================================================
 
+export const ACCESS_LEVELS = ['Direct', 'Indirect', 'No Access'] as const;
+export type AccessLevel = (typeof ACCESS_LEVELS)[number];
+
+export const COMPETITIVE_POSITIONS = ['Ahead', 'Even', 'Behind'] as const;
+export type CompetitivePosition = (typeof COMPETITIVE_POSITIONS)[number];
+
+export const CHAMPION_STRENGTHS = ['Strong', 'Moderate', 'Weak'] as const;
+export type ChampionStrength = (typeof CHAMPION_STRENGTHS)[number];
+
 export interface IMeddpiccMetrics {
-  details: string;
+  whatMeasured: string;
+  currentValue: string;
+  targetValue: string;
   score: number;
 }
 
@@ -172,23 +183,40 @@ export interface IMeddpiccEconomicBuyer {
   score: number;
 }
 
+export interface IDecisionCriterionItem {
+  description: string;
+  weight: string;
+  ourRating: string;
+  competitorRating: string;
+}
+
 export interface IMeddpiccDecisionCriteria {
-  criteria: string[];
+  criteria: IDecisionCriterionItem[];
   score: number;
 }
 
+export interface IDecisionProcessStep {
+  description: string;
+  owner: string;
+  targetDate: string;
+}
+
 export interface IMeddpiccDecisionProcess {
-  steps: string[];
+  steps: IDecisionProcessStep[];
   score: number;
 }
 
 export interface IMeddpiccPaperProcess {
-  details: string;
+  legal: boolean;
+  procurement: boolean;
+  security: boolean;
   score: number;
 }
 
 export interface IMeddpiccImplicatePain {
-  details: string;
+  pain: string;
+  source: string;
+  quantified: boolean;
   score: number;
 }
 
@@ -199,9 +227,13 @@ export interface IMeddpiccChampion {
   score: number;
 }
 
+export interface ICompetitorEntry {
+  name: string;
+  position: string;
+}
+
 export interface IMeddpiccCompetition {
-  competitors: string[];
-  strategy: string;
+  competitors: ICompetitorEntry[];
   score: number;
 }
 

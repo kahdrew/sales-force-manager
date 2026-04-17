@@ -29,6 +29,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import OpportunityFormDialog from "@/components/opportunities/OpportunityFormDialog";
 import DeleteOpportunityDialog from "@/components/opportunities/DeleteOpportunityDialog";
 import LossReasonDialog from "@/components/opportunities/LossReasonDialog";
+import MeddpiccTab from "@/components/opportunities/MeddpiccTab";
 import {
   getStageBadgeClass,
   getForecastBadgeClass,
@@ -806,13 +807,11 @@ export default function OpportunityDetailPage() {
         </TabsContent>
 
         <TabsContent value="meddpicc">
-          <Card>
-            <CardContent className="py-12 text-center">
-              <p className="text-sm text-zinc-500">
-                MEDDPICC tab will be available in a future update.
-              </p>
-            </CardContent>
-          </Card>
+          <MeddpiccTab
+            opportunityId={opportunity._id}
+            meddpicc={opportunity.meddpicc}
+            onUpdate={() => setRefreshKey((k) => k + 1)}
+          />
         </TabsContent>
 
         <TabsContent value="cotm">
