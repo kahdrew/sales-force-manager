@@ -1,0 +1,108 @@
+{
+  "milestone": "deal-management",
+  "round": 1,
+  "status": "fail",
+  "validatorsRun": {
+    "test": {
+      "passed": true,
+      "command": "npx vitest run --reporter=verbose",
+      "exitCode": 0
+    },
+    "typecheck": {
+      "passed": true,
+      "command": "npx tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "passed": true,
+      "command": "npm run lint",
+      "exitCode": 0
+    }
+  },
+  "reviewsSummary": {
+    "total": 6,
+    "passed": 1,
+    "failed": 5,
+    "failedFeatures": [
+      "coaching-sessions",
+      "cross-area-integration",
+      "deal-inspection",
+      "mutual-action-plan",
+      "win-loss-analysis"
+    ]
+  },
+  "blockingIssues": [
+    {
+      "featureId": "coaching-sessions",
+      "severity": "blocking",
+      "description": "Edit flow cannot clear an existing optional opportunity association because empty selection is omitted from PUT payload, so old relationship remains."
+    },
+    {
+      "featureId": "cross-area-integration",
+      "severity": "blocking",
+      "description": "Inspection create flow does not fetch/reference MEDDPICC state when opportunity is selected from the unlocked dropdown; reference fetch only runs for lockedOpportunityId."
+    },
+    {
+      "featureId": "deal-inspection",
+      "severity": "blocking",
+      "description": "Feature commit imports OpportunityInspections components from a file not present in that commit tree, making the commit non-self-contained for required opportunity integration."
+    },
+    {
+      "featureId": "mutual-action-plan",
+      "severity": "blocking",
+      "description": "Milestone editing does not support all required fields (dependencies is display-only with no edit input path)."
+    },
+    {
+      "featureId": "mutual-action-plan",
+      "severity": "blocking",
+      "description": "No explicit milestone reorder capability exists with persistence as required."
+    },
+    {
+      "featureId": "win-loss-analysis",
+      "severity": "blocking",
+      "description": "Win/Loss POST does not require competitor when outcome is lost, allowing invalid loss records without competitor data."
+    }
+  ],
+  "appliedUpdates": [],
+  "suggestedGuidanceUpdates": [
+    {
+      "target": ".factory/skills/fullstack-worker/SKILL.md",
+      "suggestion": "Clarify and enforce procedure compliance for tests-first/manual verification vs handoff `followedProcedure` reporting. Either require strict evidence-backed adherence checks or update the procedure to match accepted workflow.",
+      "evidence": "Repeated across deal-management reviews (coaching-sessions, cross-area-integration, deal-inspection, value-cards, win-loss-analysis): implementations often happened before tests and manual verification steps were skipped while handoffs still marked `followedProcedure: true`.",
+      "isSystemic": true
+    },
+    {
+      "target": ".factory/skills/fullstack-worker/SKILL.md",
+      "suggestion": "Add explicit validator execution guidance to avoid piping validators through `tail/head` (or require `set -o pipefail`) so command exit codes cannot be masked.",
+      "evidence": "deal-inspection transcript used `npx tsc --noEmit 2>&1 | tail -30`, `npm run lint 2>&1 | tail -40`, and `npx vitest run ... | tail -15`, which can return the pipe consumer status instead of validator status.",
+      "isSystemic": true
+    },
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Align API response guidance with actual project conventions by explicitly allowing `Response.json` (or standardize all routes on `NextResponse`) to remove ambiguity.",
+      "evidence": "Mission AGENTS guidance says to use NextResponse, while reviewed routes such as `src/app/api/value-cards/route.ts` use `Response.json`, matching broader codebase usage.",
+      "isSystemic": true
+    },
+    {
+      "target": "AGENTS.md",
+      "suggestion": "Add strict traceability guidance that the recorded feature worker session, handoff artifact, and completion log entry must all reference the same session/feature payload.",
+      "evidence": "mutual-action-plan review found feature workerSessionId mismatch and completion metadata tied to another session/handoff payload.",
+      "isSystemic": false
+    }
+  ],
+  "rejectedObservations": [
+    {
+      "observation": "MAP implementation appears in cross-area-integration commit rather than the mutual-action-plan handoff commit.",
+      "reason": "feature-specific and already captured as blocking review findings; not accepted as shared-state update candidate."
+    },
+    {
+      "observation": "MAP test artifact naming/content divergence (model-focused tests in api-named file).",
+      "reason": "insufficient cross-feature evidence for a systemic conventions change; defer unless pattern recurs."
+    },
+    {
+      "observation": "Duplicate reports of tests-first/manual-verification mismatch across multiple reviews.",
+      "reason": "duplicate; consolidated into a single systemic suggested guidance update."
+    }
+  ],
+  "previousRound": null
+}

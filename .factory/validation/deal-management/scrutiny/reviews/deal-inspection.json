@@ -1,0 +1,33 @@
+{
+  "featureId": "deal-inspection",
+  "reviewedAt": "2026-04-17T07:15:55Z",
+  "commitId": "351ed81f0ced7cf9e6b6068d547c31df78009214",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "Most Deal Inspection API/UI pieces are implemented, but the opportunity-detail integration in this commit is not self-contained and breaks in a clean checkout.",
+    "issues": [
+      {
+        "file": "src/app/opportunities/[id]/page.tsx",
+        "line": 39,
+        "severity": "blocking",
+        "description": "The file imports `@/components/inspections/OpportunityInspections` and uses `OpportunityInspectionsSection` / `OpportunityRiskSummary`, but `src/components/inspections/OpportunityInspections.tsx` is not present in commit `351ed81f0ced7cf9e6b6068d547c31df78009214` (confirmed by `git show <commit>:src/components/inspections/OpportunityInspections.tsx` failing). This makes the feature commit non-self-contained and prevents the required opportunity risk-summary/history integration from being valid in a clean checkout."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "Validator command examples/procedure are easy to execute in a way that hides failures because output was piped to `tail` without `pipefail`.",
+      "evidence": "Transcript skeleton includes commands like `npx tsc --noEmit 2>&1 | tail -30`, `npm run lint 2>&1 | tail -40`, and `npx vitest run ... | tail -15`; in POSIX shells these pipelines return `tail`'s exit code, which can mask validator failures."
+    },
+    {
+      "area": "skills",
+      "observation": "The skill says to do tests-first (red/green), but this run proceeded directly into implementation and still reported `followedProcedure: true`; procedure/compliance criteria are not aligned with real usage.",
+      "evidence": "Skill `fullstack-worker` Step 3 requires creating failing tests first. Transcript skeleton shows implementation `Create` calls for inspection UI files after reading existing tests, and no newly created failing tests before coding."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Review result: fail. The commit contains a blocking integration defect: opportunity detail imports inspection summary/history components from a file that is not included in the commit tree, so the feature is not self-contained."
+}

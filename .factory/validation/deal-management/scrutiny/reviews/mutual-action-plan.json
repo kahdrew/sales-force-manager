@@ -1,0 +1,50 @@
+{
+  "featureId": "mutual-action-plan",
+  "reviewedAt": "2026-04-17T07:15:16Z",
+  "commitId": "21f04eb",
+  "transcriptSkeletonReviewed": false,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "Mutual-action-plan traceability is inconsistent, and the MAP UI implementation (present in later commit 7441265) misses required behaviors from expectedBehavior.",
+    "issues": [
+      {
+        "file": "src/components/opportunities/ActionPlanTab.tsx",
+        "line": 478,
+        "severity": "blocking",
+        "description": "Milestone editing does not support all required fields: only name/targetDate/owner/status are editable, while dependencies is display-only and has no input path. This violates the requirement that milestones support all fields."
+      },
+      {
+        "file": "src/components/opportunities/ActionPlanTab.tsx",
+        "line": 187,
+        "severity": "blocking",
+        "description": "No explicit milestone reorder capability exists (only add/remove/update). Timeline order is computed from a targetDate sort, but there is no reorder UI/control that can be persisted as required."
+      },
+      {
+        "file": "src/app/api/mutual-action-plans/[id]/route.ts",
+        "line": 68,
+        "severity": "non_blocking",
+        "description": "PUT accepts status='complete' without auto-setting actualDate unless the client provides actualDate. Expected behavior is currently enforced in UI only, not guaranteed at API boundary."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "conventions",
+      "observation": "Feature-run traceability is inconsistent: the feature points to worker session 069... but completion/handoff is recorded under ee793... with deal-inspection content and commit 21f04eb.",
+      "evidence": "features.json:1176-1178 (workerSessionIds includes 069115cb...); progress_log.jsonl:154-156 (069... started, ee793... completed mutual-action-plan with commitId 21f04eb); handoffs/2026-04-17T06-27-47-855Z__mutual-action-plan__ee793...json:10-11 (Deal Inspection summary)."
+    },
+    {
+      "area": "knowledge",
+      "observation": "MAP implementation appears in cross-area-integration (commit 7441265), not in the mutual-action-plan handoff commit, despite cross-area preconditions saying MAP should already be built.",
+      "evidence": "features.json:1302-1304 (cross-area preconditions); git log on MAP files shows commit 7441265; cross-area handoff states MAP API/UI was added there."
+    },
+    {
+      "area": "skills",
+      "observation": "MAP test artifact is named as API tests but is model-only plus unrelated account-deletion checks, diverging from fullstack-worker guidance to test route handlers for API features.",
+      "evidence": ".factory/skills/fullstack-worker/SKILL.md Work Procedure §3; src/__tests__/api/mutual-action-plans.test.ts:56 (MutualActionPlan Model), 161 (Account Deletion Cascade)."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Fail: the mutual-action-plan evidence chain is inconsistent and the implemented MAP UI misses blocking expected behaviors (full milestone field support and reorder persistence)."
+}

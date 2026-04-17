@@ -1,0 +1,34 @@
+{
+  "featureId": "win-loss-analysis",
+  "reviewedAt": "2026-04-17T07:15:25Z",
+  "commitId": "1b1d003676853bdb0a5509569ad0188c649c444e",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "The feature delivers the requested Win/Loss API, list/detail UI, guardrail messaging for open opportunities, and analytics views. However, a blocking validation gap allows lost records to be created without a competitor, which conflicts with the feature's expected behavior for loss records.",
+    "issues": [
+      {
+        "file": "src/app/api/win-loss/route.ts",
+        "line": 193,
+        "severity": "blocking",
+        "description": "POST validates `opportunityId`, `outcome`, and `primaryReason` but never requires `competitor` when `outcome === 'lost'`. This permits persisted loss records with empty competitor values, violating the expected behavior that loss records include competitor data."
+      },
+      {
+        "file": "src/components/win-loss/WinLossFormDialog.tsx",
+        "line": 280,
+        "severity": "non_blocking",
+        "description": "The form labels competitor as required for losses (`Competitor *` at line ~532) but `validate()` does not enforce it, creating a UX/validation mismatch and allowing submissions that should be rejected client-side."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The fullstack-worker skill's TDD procedure and recorded skillFeedback are out of sync with actual execution order in this run.",
+      "evidence": "fullstack-worker SKILL.md lines 34-37 require creating tests before implementation; transcript skeleton for worker d69f7777-cfcd-4bb0-9011-e2cb241b9abb shows line 321 ('Let me begin with the API routes') and line 339 ('Now create the test file'); handoff file lines 135-137 still records `followedProcedure: true`."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Review result: fail. The implementation is mostly complete, but the API allows loss records without competitor values (blocking against expected behavior), with an additional client-side validation mismatch."
+}

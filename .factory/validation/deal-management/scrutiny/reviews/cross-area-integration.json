@@ -1,0 +1,28 @@
+{
+  "featureId": "cross-area-integration",
+  "reviewedAt": "2026-04-17T07:15:03Z",
+  "commitId": "7441265",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "Most cross-area integration work landed (breadcrumbs, MAP API/UI, linked meetings, and MEDDPICC reference panel), but one required flow is incomplete: the inspection form only fetches opportunity MEDDPICC reference data when the opportunity is pre-locked, not when a user selects an opportunity from the inspections list create flow.",
+    "issues": [
+      {
+        "file": "src/components/inspections/InspectionFormDialog.tsx",
+        "line": 575,
+        "severity": "blocking",
+        "description": "In the unlocked create flow, selecting an opportunity only sets form state and closes the dropdown; it never calls `fetchMeddpiccRef`. MEDDPICC reference/pre-population is currently triggered only for `lockedOpportunityId` (lines 355-357). This violates the feature expectation that inspection creation references the selected opportunity's current MEDDPICC state."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The fullstack-worker skill requires TDD ('Create test file(s) BEFORE writing implementation'), but this run implemented the feature first and added tests later; handoff still marked `skillFeedback.followedProcedure: true`.",
+      "evidence": ".factory/skills/fullstack-worker/SKILL.md (Section 3: Write Tests First) vs transcript skeleton in worker-transcripts.jsonl for session d6b472f5-ec68-4480-98f4-51b43feee2e1 (assistant message: 'Now let me write tests for the key new functionality' appears after implementation and after lint/tsc runs)."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Failing review due to a blocking gap in inspection MEDDPICC reference behavior for the standard (unlocked) create flow. Shared-state note: skill procedure adherence reporting appears inaccurate for TDD expectations."
+}
