@@ -10,7 +10,7 @@ import ForecastingPage from "@/app/forecasting/page";
 // InspectionsPage is now a client component with useRouter/fetch - tested via API tests in inspections.test.ts
 import ValueCardsPage from "@/app/value-cards/page";
 import CoachingPage from "@/app/coaching/page";
-import WinLossPage from "@/app/win-loss/page";
+// WinLossPage is now a client component with useRouter/fetch - tested via API tests in win-loss.test.ts
 import DashboardPage from "@/app/page";
 import NotFound from "@/app/not-found";
 import Loading from "@/app/loading";
@@ -104,19 +104,8 @@ describe("Coaching Page", () => {
   });
 });
 
-describe("Win/Loss Page", () => {
-  it("renders Win/Loss heading", () => {
-    render(<WinLossPage />);
-    expect(
-      screen.getByRole("heading", { name: "Win/Loss" })
-    ).toBeInTheDocument();
-  });
-
-  it("renders empty state", () => {
-    render(<WinLossPage />);
-    expect(screen.getByText("No win/loss records yet")).toBeInTheDocument();
-  });
-});
+// Win/Loss Page tests removed - now a client component with useRouter/fetch
+// Tested via API tests in win-loss.test.ts
 
 describe("Not Found Page", () => {
   it("renders 404 heading", () => {
