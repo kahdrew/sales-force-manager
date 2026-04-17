@@ -243,7 +243,7 @@ export async function POST(request: NextRequest) {
     if (body.amount === undefined || body.amount === null) {
       errors.push('Amount is required');
     } else if (typeof body.amount !== 'number' || body.amount < 0) {
-      errors.push('Amount must be a non-negative number');
+      errors.push('Amount must be a positive number');
     }
 
     if (!body.closeDate) {

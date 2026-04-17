@@ -472,7 +472,7 @@ describe('POST /api/opportunities', () => {
     const response = await createOpportunity(request);
     expect(response.status).toBe(400);
     const data = await response.json();
-    expect(data.error).toContain('Amount must be a non-negative number');
+    expect(data.error).toContain('Amount must be a positive number');
   });
 
   it('returns 400 when closeDate is missing', async () => {

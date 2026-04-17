@@ -228,7 +228,7 @@ function OpportunityFormContent({
     } else {
       const amountVal = Number(formData.amount);
       if (isNaN(amountVal) || amountVal < 0) {
-        newErrors.amount = "Amount must be a non-negative number";
+        newErrors.amount = "Amount must be a positive number";
       }
     }
     if (!formData.closeDate) {

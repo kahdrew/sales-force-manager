@@ -92,7 +92,7 @@ export async function PUT(
 
     if (updateBody.amount !== undefined) {
       if (typeof updateBody.amount !== 'number' || (updateBody.amount as number) < 0) {
-        errors.push('Amount must be a non-negative number');
+        errors.push('Amount must be a positive number');
       }
     }
 
