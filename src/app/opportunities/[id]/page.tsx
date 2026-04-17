@@ -30,6 +30,7 @@ import OpportunityFormDialog from "@/components/opportunities/OpportunityFormDia
 import DeleteOpportunityDialog from "@/components/opportunities/DeleteOpportunityDialog";
 import LossReasonDialog from "@/components/opportunities/LossReasonDialog";
 import MeddpiccTab from "@/components/opportunities/MeddpiccTab";
+import CotmTab from "@/components/opportunities/CotmTab";
 import {
   getStageBadgeClass,
   getForecastBadgeClass,
@@ -815,13 +816,11 @@ export default function OpportunityDetailPage() {
         </TabsContent>
 
         <TabsContent value="cotm">
-          <Card>
-            <CardContent className="py-12 text-center">
-              <p className="text-sm text-zinc-500">
-                Command of the Message tab will be available in a future update.
-              </p>
-            </CardContent>
-          </Card>
+          <CotmTab
+            opportunityId={opportunity._id}
+            cotm={opportunity.cotm}
+            onUpdate={() => setRefreshKey((k) => k + 1)}
+          />
         </TabsContent>
 
         <TabsContent value="activities">
