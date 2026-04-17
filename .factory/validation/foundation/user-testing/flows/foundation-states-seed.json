@@ -1,0 +1,108 @@
+{
+  "groupId": "foundation-states-seed",
+  "testedAt": "2026-04-17T02:34:51Z",
+  "isolation": {
+    "missionDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067",
+    "appUrl": "http://localhost:3100",
+    "browserSession": "foundation-states-seed",
+    "port": 3100
+  },
+  "toolsUsed": ["agent-browser", "curl"],
+  "assertions": [
+    {
+      "id": "VAL-FOUND-006",
+      "title": "Loading States Display During Data Fetch",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Navigate to /accounts and /opportunities in isolated browser session and observe initial render",
+          "expected": "A loading indicator appears while data fetch is in progress, then disappears after data renders",
+          "observed": "Pages render directly to empty-state content with no visible loading indicator"
+        },
+        {
+          "action": "Capture screenshots of data-driven pages during navigation",
+          "expected": "At least one screenshot captures a loading state before final content",
+          "observed": "Captured screenshots show no spinner/skeleton/shimmer state"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "foundation/foundation-states-seed/VAL-FOUND-006-accounts-no-loading.png",
+          "foundation/foundation-states-seed/VAL-FOUND-006-opportunities-state.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Browser request log did not show app API fetches tied to these pages; no loading-state transition observed."
+      },
+      "issues": "Required loading indicator behavior was not observable on tested data-driven pages."
+    },
+    {
+      "id": "VAL-FOUND-007",
+      "title": "Error States Display Appropriately",
+      "status": "fail",
+      "steps": [
+        {
+          "action": "Navigate to /nonexistent-page",
+          "expected": "Proper 404 page displays without crashing or raw stack traces",
+          "observed": "Custom 404 page displayed correctly with a 'Back to Dashboard' link"
+        },
+        {
+          "action": "Force API failures by aborting **/api/** requests and revisit /accounts",
+          "expected": "User-friendly API error state with retry option is shown",
+          "observed": "Page still shows empty-state content; no retry action or API-error UI surfaced"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "foundation/foundation-states-seed/VAL-FOUND-007-404-page.png",
+          "foundation/foundation-states-seed/VAL-FOUND-007-api-abort-accounts.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Forced abort rule (**/api/**) did not surface an in-app retry state."
+      },
+      "issues": "Assertion requires both 404 handling and user-friendly API-error-with-retry behavior; retry behavior was not observed."
+    },
+    {
+      "id": "VAL-FOUND-008",
+      "title": "Seed Data Populates on First Run",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Navigate to /accounts, /contacts, and /opportunities",
+          "expected": "Pre-populated seed records with linked associations are visible",
+          "observed": "All three lists show empty states with no seeded records"
+        },
+        {
+          "action": "Trigger seed endpoint via POST /api/seed",
+          "expected": "Seed succeeds and data becomes available in list pages",
+          "observed": "POST /api/seed returned HTTP 500 with querySrv ENOTFOUND for Atlas placeholder host"
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "foundation/foundation-states-seed/VAL-FOUND-008-accounts-empty.png",
+          "foundation/foundation-states-seed/VAL-FOUND-008-contacts-empty.png",
+          "foundation/foundation-states-seed/VAL-FOUND-008-opportunities-empty.png"
+        ],
+        "consoleErrors": "none",
+        "network": "POST /api/seed -> 500 Internal Server Error; body: {\"error\":\"querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net\"}"
+      },
+      "issues": "Blocked by unresolved MongoDB Atlas placeholder URI environment setup preventing seed operation."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "No visible UI control in tested foundation pages to trigger seeding or API retry flow directly, requiring endpoint-level verification for seed failure evidence.",
+      "resolved": true,
+      "resolution": "Used browser navigation evidence plus direct POST /api/seed response capture to validate blocker.",
+      "affectedAssertions": ["VAL-FOUND-007", "VAL-FOUND-008"]
+    }
+  ],
+  "blockers": [
+    {
+      "description": "Seed endpoint fails due unresolved Atlas placeholder host in environment configuration.",
+      "affectedAssertions": ["VAL-FOUND-008"],
+      "quickFixAttempted": "Retried POST /api/seed; consistent HTTP 500 with querySrv ENOTFOUND."
+    }
+  ],
+  "summary": "Tested 3 assertions: 0 passed, 2 failed (VAL-FOUND-006, VAL-FOUND-007), 1 blocked (VAL-FOUND-008) due seed infrastructure setup failure."
+}

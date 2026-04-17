@@ -39,3 +39,18 @@ Testing surface, required testing skills/tools, and resource cost classification
 - MongoDB must be connected (Atlas or memory-server) for any data operations
 - Seed data should be loaded before testing to provide realistic data
 - Dev server must be running before agent-browser can validate
+- Sidebar labels may appear in both desktop/mobile nav DOM variants; prefer sidebar-scoped selectors in automation to avoid strict-mode duplicate match errors.
+
+## Flow Validator Guidance: agent-browser
+
+- Use only the assigned assertion set and write output to the assigned flow report path.
+- Use an isolated browser session per flow; never use the default browser session.
+- Stay within app URL `http://localhost:3100` unless an assertion explicitly needs invalid-route testing (for 404 behavior).
+- Do not modify `.env.local`, app source files, or global machine settings during validation.
+- For shared-state safety, avoid destructive data operations unless required by your assigned assertions.
+- Store screenshots and other evidence only under the assigned evidence directory.
+
+## Setup Findings
+
+- Current `.env.local` uses a placeholder Atlas URI (`cluster.mongodb.net`), which is not resolvable in this environment.
+- Observed impact: `POST /api/seed` returns 500 (`querySrv ENOTFOUND _mongodb._tcp.cluster.mongodb.net`), so assertions requiring seeded persisted data may be blocked until a working MongoDB URI is available.

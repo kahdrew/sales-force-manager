@@ -1,0 +1,47 @@
+{
+  "milestone": "foundation",
+  "round": 1,
+  "status": "fail",
+  "assertionsSummary": {
+    "total": 8,
+    "passed": 5,
+    "failed": 2,
+    "blocked": 1
+  },
+  "passedAssertions": [
+    "VAL-FOUND-001",
+    "VAL-FOUND-002",
+    "VAL-FOUND-003",
+    "VAL-FOUND-004",
+    "VAL-FOUND-005"
+  ],
+  "failedAssertions": [
+    {
+      "id": "VAL-FOUND-006",
+      "reason": "No loading indicator was observable on tested data-driven pages during navigation."
+    },
+    {
+      "id": "VAL-FOUND-007",
+      "reason": "404 behavior passed, but user-friendly API error state with retry action was not observed."
+    }
+  ],
+  "blockedAssertions": [
+    {
+      "id": "VAL-FOUND-008",
+      "blockedBy": "Seed endpoint failed with querySrv ENOTFOUND due placeholder Atlas URI in .env.local."
+    }
+  ],
+  "appliedUpdates": [
+    {
+      "target": "user-testing.md",
+      "description": "Added Flow Validator Guidance: agent-browser section with isolation boundaries and evidence rules for concurrent flow validators.",
+      "source": "setup"
+    },
+    {
+      "target": "user-testing.md",
+      "description": "Documented setup finding that placeholder Atlas URI causes /api/seed failure and can block seed-data assertions.",
+      "source": "setup"
+    }
+  ],
+  "previousRound": null
+}

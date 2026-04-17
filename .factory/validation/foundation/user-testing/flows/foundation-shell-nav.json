@@ -1,0 +1,163 @@
+{
+  "groupId": "foundation-shell-nav",
+  "testedAt": "2026-04-17T02:35:44.272064+00:00",
+  "isolation": {
+    "missionDir": "/Users/andy/.factory/missions/ca753734-61da-43bd-bf7c-930227ba2067",
+    "appUrl": "http://localhost:3100",
+    "browserSession": "foundation-shell-nav",
+    "scope": [
+      "VAL-FOUND-001",
+      "VAL-FOUND-002",
+      "VAL-FOUND-003",
+      "VAL-FOUND-004",
+      "VAL-FOUND-005"
+    ]
+  },
+  "toolsUsed": [
+    "agent-browser",
+    "python3"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-FOUND-001",
+      "title": "App Shell Renders with Sidebar Navigation",
+      "status": "pass",
+      "reasoning": "Root page rendered persistent sidebar with all required labeled links visible.",
+      "steps": [
+        {
+          "action": "Open http://localhost:3100 in isolated agent-browser session",
+          "expected": "App shell and sidebar render",
+          "observed": "Sidebar rendered with links: Dashboard, Accounts, Contacts, Opportunities, Meetings, Pipeline, Forecasting, Deal Inspections, Value Cards, Coaching, Win/Loss."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "foundation/foundation-shell-nav/VAL-FOUND-001-app-shell-sidebar.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Navigation to / loaded successfully (no failed request surfaced during validation)."
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-FOUND-002",
+      "title": "All Sidebar Navigation Routes Are Accessible",
+      "status": "pass",
+      "reasoning": "All sidebar links navigated to expected routes and browser history back/forward correctly traversed visited pages.",
+      "steps": [
+        {
+          "action": "Click each sidebar link",
+          "expected": "URL updates to corresponding route and content renders",
+          "observed": "Reached /, /accounts, /contacts, /opportunities, /meetings, /pipeline, /forecasting, /inspections, /value-cards, /coaching, /win-loss with rendered pages and no console errors."
+        },
+        {
+          "action": "Use browser back twice then forward twice",
+          "expected": "History navigation works",
+          "observed": "Back moved win-loss \u2192 coaching \u2192 value-cards; forward moved value-cards \u2192 coaching \u2192 win-loss."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "foundation/foundation-shell-nav/VAL-FOUND-002-dashboard.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-002-accounts.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-002-contacts.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-002-opportunities.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-002-meetings.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-002-pipeline.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-002-forecasting.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-002-deal-inspections.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-002-value-cards.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-002-coaching.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-002-win-loss.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-002-back-1.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-002-back-2.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-002-forward-1.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-002-forward-2.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Client-side route transitions completed successfully; no failed requests observed during page transitions."
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-FOUND-003",
+      "title": "Active Navigation Link Is Visually Highlighted",
+      "status": "pass",
+      "reasoning": "Active link styling is visually distinct from inactive links.",
+      "steps": [
+        {
+          "action": "Navigate to Win/Loss and inspect sidebar link styles",
+          "expected": "Active link has distinct visual state",
+          "observed": "Win/Loss link showed white text on blue background while inactive Coaching link remained muted text on transparent background."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "foundation/foundation-shell-nav/VAL-FOUND-003-active-nav-highlight.png"
+        ],
+        "consoleErrors": "none",
+        "network": "No additional network dependency required for active-link style check."
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-FOUND-004",
+      "title": "Responsive Layout Across Viewports",
+      "status": "pass",
+      "reasoning": "Layout remained intact across required desktop/tablet viewport sizes with no horizontal overflow detected.",
+      "steps": [
+        {
+          "action": "Set viewport to 1440x900, 1920x1080, 1024x768 and capture screenshots",
+          "expected": "No clipping/overflow; sidebar and content render correctly at each size",
+          "observed": "All three viewports rendered correctly; overflow checks returned hasHorizontalOverflow=false for each size."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "foundation/foundation-shell-nav/VAL-FOUND-004-layout-1440x900.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-004-layout-1920x1080.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-004-layout-1024x768.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Viewport-only validation; no network issues observed."
+      },
+      "issues": null
+    },
+    {
+      "id": "VAL-FOUND-005",
+      "title": "Professional Theme and Styling Consistency",
+      "status": "pass",
+      "reasoning": "Typography, colors, spacing, and component treatment were consistent across multiple sections.",
+      "steps": [
+        {
+          "action": "Capture dashboard/accounts/opportunities pages and compare side-by-side",
+          "expected": "Consistent design language across pages",
+          "observed": "All pages used matching Geist font stack, neutral background, text color, and consistent card/table styling; side-by-side composite confirms consistency."
+        }
+      ],
+      "evidence": {
+        "screenshots": [
+          "foundation/foundation-shell-nav/VAL-FOUND-005-dashboard-style.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-005-accounts-style.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-005-opportunities-style.png",
+          "foundation/foundation-shell-nav/VAL-FOUND-005-style-consistency-side-by-side.png"
+        ],
+        "consoleErrors": "none",
+        "network": "Visual consistency validation across routed pages; no network errors observed."
+      },
+      "issues": null
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Text-based click on \"Accounts\" initially failed due to duplicate matched elements (desktop + mobile nav variants) in strict locator mode.",
+      "resolved": true,
+      "resolution": "Switched to stable sidebar ref/CSS-based link targeting for navigation sequence.",
+      "affectedAssertions": [
+        "VAL-FOUND-002"
+      ]
+    }
+  ],
+  "blockers": [],
+  "summary": "Tested 5 assertions for foundation shell/navigation: 5 passed, 0 failed, 0 blocked."
+}
