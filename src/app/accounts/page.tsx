@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, Plus, Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { AlertTriangle, Building2, Plus, Search, ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -37,6 +37,7 @@ export default function AccountsPage() {
   const router = useRouter();
   const [data, setData] = useState<AccountsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [segmentFilter, setSegmentFilter] = useState("");
   const [icpTierFilter, setIcpTierFilter] = useState("");
@@ -67,14 +68,16 @@ export default function AccountsPage() {
     fetch(`/api/accounts?${params.toString()}`, { signal: controller.signal })
       .then((res) => {
         if (res.ok) return res.json();
-        throw new Error("Failed to fetch");
+        throw new Error("Failed to fetch accounts");
       })
       .then((json: AccountsResponse) => {
         setData(json);
+        setError(null);
         setLoading(false);
       })
       .catch((err) => {
         if (err instanceof Error && err.name !== "AbortError") {
+          setError(err.message || "An unexpected error occurred");
           setLoading(false);
         }
       });
@@ -236,8 +239,32 @@ export default function AccountsPage() {
         </div>
       )}
 
+      {/* Error State */}
+      {!loading && error && (
+        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-red-300 bg-red-50 px-6 py-16 text-center">
+          <AlertTriangle className="h-12 w-12 text-red-400" />
+          <h3 className="mt-4 text-lg font-semibold text-red-900">
+            Failed to load accounts
+          </h3>
+          <p className="mt-2 max-w-md text-sm text-red-600">
+            {error}
+          </p>
+          <Button
+            className="mt-6"
+            variant="outline"
+            onClick={() => {
+              setError(null);
+              setLoading(true);
+              setRefreshKey((k) => k + 1);
+            }}
+          >
+            Retry
+          </Button>
+        </div>
+      )}
+
       {/* Empty State */}
-      {!loading && accounts.length === 0 && !hasFilters && (
+      {!loading && !error && accounts.length === 0 && !hasFilters && (
         <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
           <Building2 className="h-12 w-12 text-zinc-400" />
           <h3 className="mt-4 text-lg font-semibold text-zinc-900">
@@ -255,7 +282,7 @@ export default function AccountsPage() {
       )}
 
       {/* Filtered Empty State */}
-      {!loading && accounts.length === 0 && hasFilters && (
+      {!loading && !error && accounts.length === 0 && hasFilters && (
         <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-white px-6 py-12 text-center">
           <Search className="h-10 w-10 text-zinc-400" />
           <h3 className="mt-4 text-lg font-semibold text-zinc-900">
@@ -283,7 +310,7 @@ export default function AccountsPage() {
       )}
 
       {/* Data Table */}
-      {!loading && accounts.length > 0 && (
+      {!loading && !error && accounts.length > 0 && (
         <>
           <div className="rounded-lg border border-zinc-200 bg-white">
             <Table>

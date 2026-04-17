@@ -262,6 +262,83 @@ describe('GET /api/accounts', () => {
     expect(data.accounts).toHaveLength(1);
     expect(data.accounts[0].name).toBe('Acme Enterprise');
   });
+
+  it('handles regex metacharacters in search without crashing', async () => {
+    await Account.create([
+      { ...validAccount, name: 'Test (Acme) Corp' },
+      { ...validAccount, name: 'Acme Corp' },
+    ]);
+
+    // Search with parentheses — should not crash
+    const request = createRequest('http://localhost:3100/api/accounts?search=(Acme)');
+    const response = await listAccounts(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.accounts).toHaveLength(1);
+    expect(data.accounts[0].name).toBe('Test (Acme) Corp');
+  });
+
+  it('handles search with plus sign metacharacter', async () => {
+    await Account.create([
+      { ...validAccount, name: 'a+b Solutions' },
+      { ...validAccount, name: 'ab Solutions' },
+      { ...validAccount, name: 'aab Solutions' },
+    ]);
+
+    const request = createRequest('http://localhost:3100/api/accounts?search=a%2Bb');
+    const response = await listAccounts(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.accounts).toHaveLength(1);
+    expect(data.accounts[0].name).toBe('a+b Solutions');
+  });
+
+  it('handles search with dot metacharacter', async () => {
+    await Account.create([
+      { ...validAccount, name: 'Acme Inc.' },
+      { ...validAccount, name: 'Acme IncX' },
+    ]);
+
+    // Dot should be treated literally, not as a wildcard
+    const request = createRequest('http://localhost:3100/api/accounts?search=Inc.');
+    const response = await listAccounts(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.accounts).toHaveLength(1);
+    expect(data.accounts[0].name).toBe('Acme Inc.');
+  });
+
+  it('defaults page and limit when NaN values are provided', async () => {
+    await Account.create([
+      { ...validAccount, name: 'Account A' },
+      { ...validAccount, name: 'Account B' },
+    ]);
+
+    const request = createRequest('http://localhost:3100/api/accounts?page=abc&limit=xyz');
+    const response = await listAccounts(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.page).toBe(1);
+    expect(data.limit).toBe(10);
+    expect(data.accounts).toHaveLength(2);
+  });
+
+  it('defaults page when Infinity is provided', async () => {
+    await Account.create([
+      { ...validAccount, name: 'Account A' },
+    ]);
+
+    const request = createRequest('http://localhost:3100/api/accounts?page=Infinity');
+    const response = await listAccounts(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.page).toBe(1);
+  });
 });
 
 describe('POST /api/accounts', () => {

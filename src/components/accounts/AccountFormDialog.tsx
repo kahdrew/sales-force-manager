@@ -38,6 +38,7 @@ interface AccountFormErrors {
   name?: string;
   industry?: string;
   segment?: string;
+  icpTier?: string;
   employeeCount?: string;
   arr?: string;
 }
@@ -108,6 +109,9 @@ function AccountFormContent({
     }
     if (!formData.segment) {
       newErrors.segment = "Segment is required";
+    }
+    if (!formData.icpTier) {
+      newErrors.icpTier = "ICP tier is required";
     }
     if (formData.employeeCount !== "") {
       const empCount = Number(formData.employeeCount);
@@ -255,13 +259,14 @@ function AccountFormContent({
           />
 
           <Select
-            label="ICP Tier"
+            label="ICP Tier *"
             value={formData.icpTier}
             onChange={(e) =>
               setFormData((prev) => ({ ...prev, icpTier: e.target.value }))
             }
             options={ICP_TIERS.map((t) => ({ value: t, label: t }))}
             placeholder="Select ICP tier"
+            error={errors.icpTier}
           />
 
           <Input

@@ -2,6 +2,11 @@ import { type NextRequest } from 'next/server';
 import connectDB from '@/lib/db';
 import Account from '@/lib/models/Account';
 
+/** Escape regex metacharacters so user input is treated as a literal string. */
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 interface AccountFilter {
   name?: { $regex: string; $options: string };
   segment?: string;
@@ -20,14 +25,16 @@ export async function GET(request: NextRequest) {
     const industry = searchParams.get('industry');
     const sortBy = searchParams.get('sortBy') || 'name';
     const sortOrder = searchParams.get('sortOrder') || 'asc';
-    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
-    const limit = Math.max(1, Math.min(100, parseInt(searchParams.get('limit') || '10', 10)));
+    const parsedPage = parseInt(searchParams.get('page') || '1', 10);
+    const parsedLimit = parseInt(searchParams.get('limit') || '10', 10);
+    const page = Number.isFinite(parsedPage) ? Math.max(1, parsedPage) : 1;
+    const limit = Number.isFinite(parsedLimit) ? Math.max(1, Math.min(100, parsedLimit)) : 10;
 
     // Build filter query
     const filter: AccountFilter = {};
 
     if (search) {
-      filter.name = { $regex: search, $options: 'i' };
+      filter.name = { $regex: escapeRegex(search), $options: 'i' };
     }
 
     if (segment) {

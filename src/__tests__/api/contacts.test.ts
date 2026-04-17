@@ -286,6 +286,86 @@ describe('GET /api/contacts', () => {
     expect(data.contacts[0].accountId).toBeDefined();
     expect(data.contacts[0].accountId.name).toBe('Acme Corp');
   });
+
+  it('filters by lowercase engagementLevel (normalizes casing)', async () => {
+    const account = await createTestAccount();
+    await createTestContact(account._id, { name: 'Champion A', email: 'ca@test.com', engagementLevel: 'Champion' });
+    await createTestContact(account._id, { name: 'Blocker A', email: 'ba@test.com', engagementLevel: 'Blocker' });
+
+    // Use lowercase 'champion' — should match stored 'Champion'
+    const request = createRequest('http://localhost:3100/api/contacts?engagementLevel=champion');
+    const response = await listContacts(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.contacts).toHaveLength(1);
+    expect(data.contacts[0].engagementLevel).toBe('Champion');
+  });
+
+  it('filters by lowercase relationshipStrength (normalizes casing)', async () => {
+    const account = await createTestAccount();
+    await createTestContact(account._id, { name: 'Strong A', email: 'sa@test.com', relationshipStrength: 'Strong' });
+    await createTestContact(account._id, { name: 'Weak A', email: 'wa@test.com', relationshipStrength: 'Weak' });
+
+    // Use lowercase 'strong' — should match stored 'Strong'
+    const request = createRequest('http://localhost:3100/api/contacts?relationshipStrength=strong');
+    const response = await listContacts(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.contacts).toHaveLength(1);
+    expect(data.contacts[0].relationshipStrength).toBe('Strong');
+  });
+
+  it('sorts by account name ascending', async () => {
+    const accountZ = await createTestAccount({ name: 'Zebra Corp' });
+    const accountA = await createTestAccount({ name: 'Alpha Corp' });
+    const accountM = await createTestAccount({ name: 'Mega Corp' });
+    await createTestContact(accountZ._id, { name: 'Contact Z', email: 'z@test.com' });
+    await createTestContact(accountA._id, { name: 'Contact A', email: 'a@test.com' });
+    await createTestContact(accountM._id, { name: 'Contact M', email: 'm@test.com' });
+
+    const request = createRequest('http://localhost:3100/api/contacts?sortBy=account&sortOrder=asc');
+    const response = await listContacts(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.contacts).toHaveLength(3);
+    // Should be sorted alphabetically by account name
+    expect(data.contacts[0].accountId.name).toBe('Alpha Corp');
+    expect(data.contacts[1].accountId.name).toBe('Mega Corp');
+    expect(data.contacts[2].accountId.name).toBe('Zebra Corp');
+  });
+
+  it('sorts by account name descending', async () => {
+    const accountZ = await createTestAccount({ name: 'Zebra Corp' });
+    const accountA = await createTestAccount({ name: 'Alpha Corp' });
+    await createTestContact(accountZ._id, { name: 'Contact Z', email: 'z@test.com' });
+    await createTestContact(accountA._id, { name: 'Contact A', email: 'a@test.com' });
+
+    const request = createRequest('http://localhost:3100/api/contacts?sortBy=account&sortOrder=desc');
+    const response = await listContacts(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.contacts).toHaveLength(2);
+    expect(data.contacts[0].accountId.name).toBe('Zebra Corp');
+    expect(data.contacts[1].accountId.name).toBe('Alpha Corp');
+  });
+
+  it('handles regex metacharacters in contact search without crashing', async () => {
+    const account = await createTestAccount();
+    await createTestContact(account._id, { name: 'John (Test) Doe', email: 'john@test.com' });
+    await createTestContact(account._id, { name: 'John Doe', email: 'johndoe@test.com' });
+
+    const request = createRequest('http://localhost:3100/api/contacts?search=(Test)');
+    const response = await listContacts(request);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.contacts).toHaveLength(1);
+    expect(data.contacts[0].name).toBe('John (Test) Doe');
+  });
 });
 
 // =============================================================================
