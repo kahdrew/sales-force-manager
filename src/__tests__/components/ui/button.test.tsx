@@ -8,7 +8,7 @@ describe("Button", () => {
     render(<Button>Click me</Button>);
     const button = screen.getByRole("button", { name: /click me/i });
     expect(button).toBeDefined();
-    expect(button.className).toContain("bg-zinc-900");
+    expect(button.className).toContain("bg-indigo-600");
     expect(button.className).toContain("h-10");
   });
 

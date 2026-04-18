@@ -95,13 +95,14 @@ interface PipelineData {
 // ============================================================================
 
 const STAGE_COLORS: Record<string, string> = {
-  Prospect: "#94a3b8",
-  Discovery: "#60a5fa",
-  Scoping: "#818cf8",
-  "Technical Validation": "#a78bfa",
-  "Business Case": "#f472b6",
-  Negotiation: "#fb923c",
-  "Closed Won": "#4ade80",
+  Prospect: "#94a3b8",       // slate
+  Discovery: "#60a5fa",      // blue
+  Scoping: "#8b5cf6",        // violet
+  "Technical Validation": "#f59e0b", // amber
+  "Business Case": "#f97316", // orange
+  Negotiation: "#ec4899",    // pink
+  "Closed Won": "#22c55e",   // green
+  "Closed Lost": "#ef4444",  // red
 };
 
 const AGING_COLORS = ["#4ade80", "#facc15", "#fb923c", "#ef4444"];
@@ -384,7 +385,7 @@ export default function PipelinePage() {
             <CardDescription>Deal count and value per stage</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-80">
+            <div className="min-h-[300px] h-96">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.pipelineByStage}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
@@ -436,7 +437,7 @@ export default function PipelinePage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-80">
+            <div className="min-h-[300px] h-96">
               {data.stageConversionFunnel.some((f) => f.count > 0) ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <FunnelChart>
@@ -545,7 +546,7 @@ export default function PipelinePage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-64">
+            <div className="min-h-[300px] h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.pipelineAging}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
@@ -621,7 +622,7 @@ export default function PipelinePage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-64">
+            <div className="min-h-[300px] h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.dealSizeDistribution}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
@@ -673,7 +674,7 @@ export default function PipelinePage() {
 
 function PageHeader() {
   return (
-    <div className="mb-8">
+    <div className="mb-6">
       <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
         Pipeline
       </h1>

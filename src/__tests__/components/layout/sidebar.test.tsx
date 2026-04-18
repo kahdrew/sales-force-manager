@@ -52,12 +52,12 @@ describe("Sidebar", () => {
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     const expectedHrefs = [
       "/",
+      "/pipeline",
+      "/forecasting",
       "/accounts",
       "/contacts",
       "/opportunities",
       "/meetings",
-      "/pipeline",
-      "/forecasting",
       "/inspections",
       "/value-cards",
       "/coaching",
@@ -74,10 +74,10 @@ describe("Sidebar", () => {
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     const links = nav.querySelectorAll("a");
     // Dashboard link (first) should have active styling
-    expect(links[0].className).toContain("bg-blue-600");
+    expect(links[0].className).toContain("bg-indigo-600");
     expect(links[0].getAttribute("aria-current")).toBe("page");
     // Other links should NOT have active styling
-    expect(links[1].className).not.toContain("bg-blue-600");
+    expect(links[1].className).not.toContain("bg-indigo-600");
     expect(links[1].getAttribute("aria-current")).toBeNull();
   });
 
@@ -87,10 +87,10 @@ describe("Sidebar", () => {
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     const links = nav.querySelectorAll("a");
     // Dashboard should NOT be active
-    expect(links[0].className).not.toContain("bg-blue-600");
-    // Accounts (index 1) should be active
-    expect(links[1].className).toContain("bg-blue-600");
-    expect(links[1].getAttribute("aria-current")).toBe("page");
+    expect(links[0].className).not.toContain("bg-indigo-600");
+    // Accounts (index 3) should be active (after Dashboard, Pipeline, Forecasting)
+    expect(links[3].className).toContain("bg-indigo-600");
+    expect(links[3].getAttribute("aria-current")).toBe("page");
   });
 
   it("highlights links for nested paths", () => {
@@ -98,8 +98,8 @@ describe("Sidebar", () => {
     render(<Sidebar />);
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     const links = nav.querySelectorAll("a");
-    // Accounts should still be active for nested routes
-    expect(links[1].className).toContain("bg-blue-600");
+    // Accounts should still be active for nested routes (index 3)
+    expect(links[3].className).toContain("bg-indigo-600");
   });
 
   it("renders the SalesForce brand name", () => {

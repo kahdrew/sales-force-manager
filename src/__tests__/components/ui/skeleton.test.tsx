@@ -19,13 +19,13 @@ describe("Skeleton", () => {
   it("applies rounded-md", () => {
     render(<Skeleton data-testid="skeleton" />);
     const skeleton = screen.getByTestId("skeleton");
-    expect(skeleton.className).toContain("rounded-md");
+    expect(skeleton.className).toContain("rounded-lg");
   });
 
   it("applies background color", () => {
     render(<Skeleton data-testid="skeleton" />);
     const skeleton = screen.getByTestId("skeleton");
-    expect(skeleton.className).toContain("bg-zinc-200");
+    expect(skeleton.className).toContain("bg-gradient-to-r");
   });
 
   it("merges custom className", () => {

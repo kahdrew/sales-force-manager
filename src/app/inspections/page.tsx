@@ -21,8 +21,18 @@ import {
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import InspectionFormDialog from "@/components/inspections/InspectionFormDialog";
-import { getRiskBadgeClass } from "@/components/inspections/inspection-utils";
 import { RISK_LEVELS, type RiskLevel } from "@/types";
+
+function getRiskBadgeVariant(
+  level: string
+): "risk-low" | "risk-medium" | "risk-high" | "secondary" {
+  switch (level) {
+    case "low": return "risk-low";
+    case "medium": return "risk-medium";
+    case "high": return "risk-high";
+    default: return "secondary";
+  }
+}
 
 interface OpportunityRef {
   _id: string;
@@ -256,8 +266,7 @@ export default function InspectionsPage() {
                   </TableCell>
                   <TableCell>
                     <Badge
-                      variant="outline"
-                      className={getRiskBadgeClass(inspection.riskLevel)}
+                      variant={getRiskBadgeVariant(inspection.riskLevel)}
                     >
                       {inspection.riskLevel.charAt(0).toUpperCase() +
                         inspection.riskLevel.slice(1)}

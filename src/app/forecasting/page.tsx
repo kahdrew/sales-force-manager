@@ -54,13 +54,29 @@ type SortDirection = "asc" | "desc" | null;
 // Constants
 // ============================================================================
 
-const CATEGORY_COLORS: Record<ForecastCategory, string> = {
-  Commit: "bg-green-100 text-green-800",
-  "Best Case": "bg-blue-100 text-blue-800",
-  Pipeline: "bg-purple-100 text-purple-800",
-  Upside: "bg-amber-100 text-amber-800",
-  Omitted: "bg-zinc-100 text-zinc-600",
+const CATEGORY_BADGE_VARIANT: Record<ForecastCategory, "forecast-commit" | "forecast-best-case" | "forecast-pipeline" | "forecast-upside" | "forecast-omitted"> = {
+  Commit: "forecast-commit",
+  "Best Case": "forecast-best-case",
+  Pipeline: "forecast-pipeline",
+  Upside: "forecast-upside",
+  Omitted: "forecast-omitted",
 };
+
+function getStageBadgeVariant(
+  stage: string
+): "stage-prospect" | "stage-discovery" | "stage-scoping" | "stage-techval" | "stage-bizcase" | "stage-negotiation" | "stage-won" | "stage-lost" | "secondary" {
+  switch (stage) {
+    case "Prospect": return "stage-prospect";
+    case "Discovery": return "stage-discovery";
+    case "Scoping": return "stage-scoping";
+    case "Technical Validation": return "stage-techval";
+    case "Business Case": return "stage-bizcase";
+    case "Negotiation": return "stage-negotiation";
+    case "Closed Won": return "stage-won";
+    case "Closed Lost": return "stage-lost";
+    default: return "secondary";
+  }
+}
 
 const QUARTERS = ["Q1", "Q2", "Q3", "Q4"] as const;
 
@@ -330,7 +346,7 @@ export default function ForecastingPage() {
                     {group.category}
                   </CardTitle>
                   <Badge
-                    className={CATEGORY_COLORS[group.category]}
+                    variant={CATEGORY_BADGE_VARIANT[group.category]}
                   >
                     {group.opportunities.length}{" "}
                     {group.opportunities.length === 1 ? "deal" : "deals"}
@@ -403,7 +419,7 @@ export default function ForecastingPage() {
                               {formatDate(opp.closeDate)}
                             </td>
                             <td className="py-3 pr-4">
-                              <Badge variant="outline" className="text-xs">
+                              <Badge variant={getStageBadgeVariant(opp.stage)} className="text-xs">
                                 {opp.stage}
                               </Badge>
                             </td>
@@ -447,7 +463,7 @@ export default function ForecastingPage() {
 
 function PageHeader() {
   return (
-    <div className="mb-8">
+    <div className="mb-6">
       <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
         Forecasting
       </h1>
@@ -477,8 +493,9 @@ function CategoryDropdown({
   const isLocked = stage === "Closed Won" || stage === "Closed Lost";
 
   if (isLocked) {
+    const lockedVariant = stage === "Closed Won" ? "stage-won" as const : CATEGORY_BADGE_VARIANT[currentCategory];
     return (
-      <Badge className={CATEGORY_COLORS[currentCategory]}>
+      <Badge variant={lockedVariant}>
         {currentCategory}
       </Badge>
     );

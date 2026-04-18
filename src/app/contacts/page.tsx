@@ -25,7 +25,7 @@ import {
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import ContactFormDialog from "@/components/contacts/ContactFormDialog";
-import ActivityIndicator from "@/components/ActivityIndicator";
+import ActivityIndicatorCompact from "@/components/ActivityIndicatorCompact";
 import { ENGAGEMENT_LEVELS, RELATIONSHIP_STRENGTHS } from "@/types";
 import type { IContact } from "@/types";
 
@@ -50,18 +50,15 @@ interface AccountOption {
 type SortField = "name" | "account";
 type SortOrder = "asc" | "desc";
 
-function getEngagementBadgeClass(level: string) {
+function getEngagementBadgeVariant(
+  level: string
+): "engagement-champion" | "engagement-supporter" | "engagement-neutral" | "engagement-blocker" | "secondary" {
   switch (level) {
-    case "Champion":
-      return "bg-green-100 text-green-800 border-green-200";
-    case "Supporter":
-      return "bg-blue-100 text-blue-800 border-blue-200";
-    case "Neutral":
-      return "bg-zinc-100 text-zinc-600 border-zinc-200";
-    case "Blocker":
-      return "bg-red-100 text-red-800 border-red-200";
-    default:
-      return "";
+    case "Champion": return "engagement-champion";
+    case "Supporter": return "engagement-supporter";
+    case "Neutral": return "engagement-neutral";
+    case "Blocker": return "engagement-blocker";
+    default: return "secondary";
   }
 }
 
@@ -421,8 +418,7 @@ export default function ContactsPage() {
                     </TableCell>
                     <TableCell>
                       <Badge
-                        variant="outline"
-                        className={getEngagementBadgeClass(
+                        variant={getEngagementBadgeVariant(
                           contact.engagementLevel
                         )}
                       >
@@ -435,7 +431,7 @@ export default function ContactsPage() {
                       )}
                     </TableCell>
                     <TableCell>
-                      <ActivityIndicator contactId={contact._id} />
+                      <ActivityIndicatorCompact contactId={contact._id} />
                     </TableCell>
                   </TableRow>
                 ))}

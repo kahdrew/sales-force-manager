@@ -45,24 +45,18 @@ interface MeetingsResponse {
   total: number;
 }
 
-function getMeetingTypeBadgeClass(type: string) {
+function getMeetingTypeBadgeVariant(
+  type: string
+): "meeting-discovery" | "meeting-demo" | "meeting-poc" | "meeting-bizcase" | "meeting-negotiation" | "meeting-qbr" | "meeting-internal" | "secondary" {
   switch (type) {
-    case "Discovery":
-      return "bg-sky-100 text-sky-800 border-sky-200";
-    case "Demo":
-      return "bg-violet-100 text-violet-800 border-violet-200";
-    case "POC Review":
-      return "bg-amber-100 text-amber-800 border-amber-200";
-    case "Business Case":
-      return "bg-orange-100 text-orange-800 border-orange-200";
-    case "Negotiation":
-      return "bg-rose-100 text-rose-800 border-rose-200";
-    case "QBR":
-      return "bg-emerald-100 text-emerald-800 border-emerald-200";
-    case "Internal":
-      return "bg-zinc-100 text-zinc-700 border-zinc-200";
-    default:
-      return "";
+    case "Discovery": return "meeting-discovery";
+    case "Demo": return "meeting-demo";
+    case "POC Review": return "meeting-poc";
+    case "Business Case": return "meeting-bizcase";
+    case "Negotiation": return "meeting-negotiation";
+    case "QBR": return "meeting-qbr";
+    case "Internal": return "meeting-internal";
+    default: return "secondary";
   }
 }
 
@@ -350,8 +344,7 @@ export default function MeetingsPage() {
                   </TableCell>
                   <TableCell>
                     <Badge
-                      variant="outline"
-                      className={getMeetingTypeBadgeClass(meeting.type)}
+                      variant={getMeetingTypeBadgeVariant(meeting.type)}
                     >
                       {meeting.type}
                     </Badge>
@@ -422,8 +415,8 @@ export default function MeetingsPage() {
                             {meeting.title}
                           </h4>
                           <Badge
-                            variant="outline"
-                            className={`text-xs ${getMeetingTypeBadgeClass(meeting.type)}`}
+                            variant={getMeetingTypeBadgeVariant(meeting.type)}
+                            className="text-xs"
                           >
                             {meeting.type}
                           </Badge>

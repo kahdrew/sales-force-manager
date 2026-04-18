@@ -7,7 +7,7 @@ function Skeleton({ className, ...props }: SkeletonProps) {
   return (
     <div
       className={cn(
-        "animate-pulse rounded-md bg-zinc-200 dark:bg-zinc-800",
+        "animate-pulse rounded-lg bg-gradient-to-r from-zinc-200 via-zinc-100 to-zinc-200 bg-[length:200%_100%]",
         className
       )}
       {...props}

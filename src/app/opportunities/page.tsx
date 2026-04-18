@@ -30,10 +30,38 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import OpportunityFormDialog from "@/components/opportunities/OpportunityFormDialog";
 import KanbanBoard from "@/components/opportunities/KanbanBoard";
-import ActivityIndicator from "@/components/ActivityIndicator";
-import { getStageBadgeClass, getForecastBadgeClass } from "@/components/opportunities/stage-utils";
+import ActivityIndicatorCompact from "@/components/ActivityIndicatorCompact";
 import { formatCurrency } from "@/lib/utils";
 import { STAGES, FORECAST_CATEGORIES } from "@/types";
+
+function getStageBadgeVariant(
+  stage: string
+): "stage-prospect" | "stage-discovery" | "stage-scoping" | "stage-techval" | "stage-bizcase" | "stage-negotiation" | "stage-won" | "stage-lost" | "secondary" {
+  switch (stage) {
+    case "Prospect": return "stage-prospect";
+    case "Discovery": return "stage-discovery";
+    case "Scoping": return "stage-scoping";
+    case "Technical Validation": return "stage-techval";
+    case "Business Case": return "stage-bizcase";
+    case "Negotiation": return "stage-negotiation";
+    case "Closed Won": return "stage-won";
+    case "Closed Lost": return "stage-lost";
+    default: return "secondary";
+  }
+}
+
+function getForecastBadgeVariant(
+  category: string
+): "forecast-commit" | "forecast-best-case" | "forecast-pipeline" | "forecast-upside" | "forecast-omitted" | "secondary" {
+  switch (category) {
+    case "Commit": return "forecast-commit";
+    case "Best Case": return "forecast-best-case";
+    case "Pipeline": return "forecast-pipeline";
+    case "Upside": return "forecast-upside";
+    case "Omitted": return "forecast-omitted";
+    default: return "secondary";
+  }
+}
 
 interface AccountRef {
   _id: string;
@@ -273,18 +301,20 @@ export default function OpportunitiesPage() {
         <>
           {/* Search and Filters */}
           <div className="mb-4 space-y-3">
+            {/* Row 1: Full-width search */}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <input
+                type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search opportunities..."
+                className="flex h-10 w-full rounded-md border border-zinc-300 bg-white pl-10 pr-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2"
+                aria-label="Search opportunities"
+              />
+            </div>
+            {/* Row 2: Filter controls in a clean grid */}
             <div className="flex flex-wrap items-end gap-3">
-              <div className="relative flex-1 min-w-[200px]">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-                <input
-                  type="text"
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Search opportunities..."
-                  className="flex h-10 w-full rounded-md border border-zinc-300 bg-white pl-10 pr-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2"
-                  aria-label="Search opportunities"
-                />
-              </div>
               <Select
                 value={stageFilter}
                 onChange={(e) => {
@@ -305,43 +335,11 @@ export default function OpportunitiesPage() {
                 placeholder="All Forecast"
                 className="w-[160px]"
               />
-              {hasFilters && (
-                <Button variant="ghost" size="sm" onClick={clearAllFilters}>
-                  Clear Filters
-                </Button>
-              )}
-            </div>
-            {/* Advanced filters */}
-            <div className="flex flex-wrap items-end gap-3">
               <div className="w-[160px]">
                 <Input
                   value={ownerInput}
                   onChange={(e) => setOwnerInput(e.target.value)}
                   placeholder="Filter by owner"
-                  className="h-10"
-                />
-              </div>
-              <div className="w-[140px]">
-                <Input
-                  type="number"
-                  value={amountMin}
-                  onChange={(e) => {
-                    setAmountMin(e.target.value);
-                    setPage(1);
-                  }}
-                  placeholder="Min amount"
-                  className="h-10"
-                />
-              </div>
-              <div className="w-[140px]">
-                <Input
-                  type="number"
-                  value={amountMax}
-                  onChange={(e) => {
-                    setAmountMax(e.target.value);
-                    setPage(1);
-                  }}
-                  placeholder="Max amount"
                   className="h-10"
                 />
               </div>
@@ -369,6 +367,11 @@ export default function OpportunitiesPage() {
                   className="h-10"
                 />
               </div>
+              {hasFilters && (
+                <Button variant="ghost" size="sm" onClick={clearAllFilters}>
+                  Clear Filters
+                </Button>
+              )}
             </div>
           </div>
 
@@ -524,8 +527,7 @@ export default function OpportunitiesPage() {
                         </TableCell>
                         <TableCell>
                           <Badge
-                            variant="outline"
-                            className={getStageBadgeClass(opp.stage)}
+                            variant={getStageBadgeVariant(opp.stage)}
                           >
                             {opp.stage}
                           </Badge>
@@ -541,14 +543,13 @@ export default function OpportunitiesPage() {
                         </TableCell>
                         <TableCell>
                           <Badge
-                            variant="outline"
-                            className={getForecastBadgeClass(opp.forecastCategory)}
+                            variant={getForecastBadgeVariant(opp.forecastCategory)}
                           >
                             {opp.forecastCategory}
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <ActivityIndicator opportunityId={opp._id} />
+                          <ActivityIndicatorCompact opportunityId={opp._id} />
                         </TableCell>
                       </TableRow>
                     ))}

@@ -70,7 +70,7 @@ describe("Table", () => {
     renderTable();
     const cell = screen.getByText("John Doe");
     expect(cell.tagName).toBe("TD");
-    expect(cell.className).toContain("p-4");
+    expect(cell.className).toContain("px-4");
   });
 
   it("wraps table in overflow container", () => {
