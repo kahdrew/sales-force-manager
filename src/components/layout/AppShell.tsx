@@ -18,6 +18,7 @@ import {
   Trophy,
   ChevronLeft,
   ChevronRight,
+  Zap,
 } from "lucide-react";
 
 interface NavItem {
@@ -79,7 +80,7 @@ export default function AppShell({ children }: { children?: React.ReactNode }) {
       {/* Mobile overlay */}
       <div
         className={cn(
-          "fixed inset-0 z-40 bg-black/50 lg:hidden",
+          "fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden",
           "hidden"
         )}
       />
@@ -87,15 +88,19 @@ export default function AppShell({ children }: { children?: React.ReactNode }) {
       <aside
         data-testid="sidebar"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex flex-col bg-[#18181b] text-zinc-100 transition-all duration-300",
+          "fixed inset-y-0 left-0 z-50 flex flex-col transition-all duration-300",
+          "bg-[#0a0a0c] border-r border-zinc-800/50",
           collapsed ? "w-16" : "w-64",
           "hidden lg:flex"
         )}
       >
         {/* Logo / Header */}
-        <div className="flex h-14 items-center justify-between px-4">
+        <div className="flex h-16 items-center justify-between px-4 border-b border-zinc-800/50">
           {!collapsed && (
-            <Link href="/" className="flex items-center gap-2.5">
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 shadow-lg shadow-violet-500/20">
+                <Zap className="h-4 w-4 text-white" />
+              </div>
               <span className="text-lg font-semibold tracking-tight text-white">
                 SalesForce
               </span>
@@ -103,21 +108,23 @@ export default function AppShell({ children }: { children?: React.ReactNode }) {
           )}
           {collapsed && (
             <Link href="/" className="mx-auto">
-              <span className="text-lg font-bold text-white">S</span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 shadow-lg shadow-violet-500/20">
+                <Zap className="h-4 w-4 text-white" />
+              </div>
             </Link>
           )}
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto px-3 py-2" role="navigation" aria-label="Main navigation">
+        <nav className="flex-1 overflow-y-auto px-3 py-4" role="navigation" aria-label="Main navigation">
           {navSections.map((section, sectionIdx) => (
             <div key={section.title} className={cn(sectionIdx > 0 && "mt-6")}>
               {!collapsed && (
-                <div className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                <div className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-zinc-600">
                   {section.title}
                 </div>
               )}
-              <ul className="space-y-0.5">
+              <ul className="space-y-1">
                 {section.items.map((item) => {
                   const active = isActive(pathname, item.href);
                   const Icon = item.icon;
@@ -126,16 +133,24 @@ export default function AppShell({ children }: { children?: React.ReactNode }) {
                       <Link
                         href={item.href}
                         className={cn(
-                          "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150",
+                          "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
                           active
-                            ? "bg-indigo-600/90 text-white border-l-2 border-indigo-400"
-                            : "text-zinc-400 hover:text-white hover:bg-zinc-800/50 border-l-2 border-transparent"
+                            ? "bg-violet-500/10 text-violet-400 shadow-sm"
+                            : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50"
                         )}
                         aria-current={active ? "page" : undefined}
                         title={collapsed ? item.label : undefined}
                       >
-                        <Icon className="h-[18px] w-[18px] shrink-0" />
+                        <Icon 
+                          className={cn(
+                            "h-[18px] w-[18px] shrink-0 transition-colors",
+                            active ? "text-violet-400" : "text-zinc-500 group-hover:text-zinc-300"
+                          )} 
+                        />
                         {!collapsed && <span>{item.label}</span>}
+                        {active && !collapsed && (
+                          <div className="ml-auto h-1.5 w-1.5 rounded-full bg-violet-400 shadow-sm shadow-violet-400/50" />
+                        )}
                       </Link>
                     </li>
                   );
@@ -146,13 +161,20 @@ export default function AppShell({ children }: { children?: React.ReactNode }) {
         </nav>
 
         {/* Bottom section */}
-        <div className="border-t border-zinc-800/60 px-3 py-3">
+        <div className="border-t border-zinc-800/50 px-3 py-4">
           {!collapsed && (
-            <div className="mb-2 px-3 text-[11px] text-zinc-600">v1.0</div>
+            <div className="mb-3 px-3 flex items-center gap-2">
+              <div className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="text-[11px] text-zinc-500">Connected</span>
+            </div>
           )}
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="flex w-full items-center justify-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-zinc-400 transition-all duration-150 hover:bg-zinc-800/50 hover:text-zinc-100"
+            className={cn(
+              "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
+              "text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/50",
+              collapsed && "justify-center"
+            )}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {collapsed ? (
@@ -170,7 +192,7 @@ export default function AppShell({ children }: { children?: React.ReactNode }) {
       {/* Mobile bottom bar */}
       <nav
         data-testid="mobile-nav"
-        className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-around border-t border-zinc-200 bg-white py-2 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 flex items-center justify-around border-t border-zinc-800 bg-[#0a0a0c]/95 backdrop-blur-lg py-2 lg:hidden"
         role="navigation"
         aria-label="Mobile navigation"
       >
@@ -182,35 +204,25 @@ export default function AppShell({ children }: { children?: React.ReactNode }) {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center gap-0.5 px-2 py-1 text-xs font-medium transition-colors",
-                active ? "text-indigo-600" : "text-zinc-500 hover:text-zinc-900"
+                "flex flex-col items-center gap-1 px-3 py-1.5 text-xs font-medium transition-colors rounded-lg",
+                active 
+                  ? "text-violet-400 bg-violet-500/10" 
+                  : "text-zinc-500 hover:text-zinc-300"
               )}
               aria-current={active ? "page" : undefined}
             >
               <Icon className="h-5 w-5" />
-              <span>{item.label}</span>
+              <span className="text-[10px]">{item.label}</span>
             </Link>
           );
         })}
-        <Link
-          href="/pipeline"
-          className={cn(
-            "flex flex-col items-center gap-0.5 px-2 py-1 text-xs font-medium transition-colors",
-            isActive(pathname, "/pipeline")
-              ? "text-indigo-600"
-              : "text-zinc-500 hover:text-zinc-900"
-          )}
-          aria-label="More"
-        >
-          <BarChart3 className="h-5 w-5" />
-          <span>More</span>
-        </Link>
       </nav>
 
       {/* Main content with responsive padding */}
       <main
         className={cn(
-          "min-h-screen transition-all duration-300 pb-16 lg:pb-0",
+          "min-h-screen transition-all duration-300 pb-20 lg:pb-0",
+          "bg-[#09090b]",
           collapsed ? "lg:pl-16" : "lg:pl-64"
         )}
       >

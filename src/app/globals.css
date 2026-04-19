@@ -1,26 +1,36 @@
 @import "tailwindcss";
 
 :root {
+  /* ══════════════════════════════════════════════════════════════════════════
+     Factory AI Design System - Dark Theme
+     Inspired by factory.ai - Modern, clean, dark aesthetic with purple accents
+     ══════════════════════════════════════════════════════════════════════════ */
+
   /* ── Background ── */
-  --bg-primary: #fafafa;
-  --bg-secondary: #f4f4f5;
-  --bg-card: #ffffff;
+  --bg-primary: #09090b;
+  --bg-secondary: #0f0f12;
+  --bg-card: #131316;
+  --bg-elevated: #1a1a1f;
+  --bg-hover: #1f1f24;
 
   /* ── Borders ── */
-  --border: #e4e4e7;
-  --border-light: #f4f4f5;
+  --border: #27272a;
+  --border-light: #1f1f23;
+  --border-focus: #7c3aed;
 
-  /* ── Accent ── */
-  --accent: #6366f1;
-  --accent-hover: #4f46e5;
-  --accent-light: #eef2ff;
+  /* ── Accent (Purple/Violet - Factory AI signature) ── */
+  --accent: #8b5cf6;
+  --accent-hover: #7c3aed;
+  --accent-light: rgba(139, 92, 246, 0.15);
+  --accent-glow: rgba(139, 92, 246, 0.4);
 
   /* ── Foreground ── */
-  --foreground: #18181b;
-  --foreground-muted: #71717a;
+  --foreground: #fafafa;
+  --foreground-muted: #a1a1aa;
+  --foreground-subtle: #71717a;
 
-  /* ── Stage colors ── */
-  --stage-prospect: #94a3b8;
+  /* ── Stage colors (adjusted for dark theme) ── */
+  --stage-prospect: #64748b;
   --stage-discovery: #3b82f6;
   --stage-scoping: #8b5cf6;
   --stage-techval: #f59e0b;
@@ -34,18 +44,24 @@
   --forecast-best-case: #3b82f6;
   --forecast-pipeline: #8b5cf6;
   --forecast-upside: #f59e0b;
-  --forecast-omitted: #94a3b8;
+  --forecast-omitted: #64748b;
 
   /* ── Engagement colors ── */
   --engagement-champion: #22c55e;
   --engagement-supporter: #3b82f6;
-  --engagement-neutral: #94a3b8;
+  --engagement-neutral: #64748b;
   --engagement-blocker: #ef4444;
 
   /* ── Risk colors ── */
   --risk-low: #22c55e;
   --risk-medium: #f59e0b;
   --risk-high: #ef4444;
+
+  /* ── Semantic ── */
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --info: #3b82f6;
 }
 
 @theme inline {
@@ -56,6 +72,10 @@
 }
 
 /* ── Base ── */
+html {
+  background: var(--bg-primary);
+}
+
 body {
   background: var(--bg-primary);
   color: var(--foreground);
@@ -74,32 +94,33 @@ select,
 textarea,
 [role="button"] {
   transition: color 0.15s ease, background-color 0.15s ease,
-    border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease,
+    transform 0.15s ease;
 }
 
-/* ── Scrollbar styling ── */
+/* ── Scrollbar styling (dark theme) ── */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--bg-secondary);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d4d4d8;
+  background: #3f3f46;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a1a1aa;
+  background: #52525b;
 }
 
 /* Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #d4d4d8 transparent;
+  scrollbar-color: #3f3f46 var(--bg-secondary);
 }
 
 /* ── Focus ring utility ── */
@@ -112,4 +133,86 @@ textarea,
 ::selection {
   background: var(--accent-light);
   color: var(--foreground);
+}
+
+/* ── Glow effects for cards on hover ── */
+.card-glow {
+  position: relative;
+}
+
+.card-glow::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.2) 0%,
+    transparent 50%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.card-glow:hover::before {
+  opacity: 1;
+}
+
+/* ── Gradient text utility ── */
+.gradient-text {
+  background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Subtle grid background pattern ── */
+.grid-pattern {
+  background-image: 
+    linear-gradient(rgba(139, 92, 246, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 92, 246, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* ── Input styling for dark theme ── */
+input,
+select,
+textarea {
+  background: var(--bg-elevated) !important;
+  border-color: var(--border) !important;
+  color: var(--foreground) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--foreground-subtle) !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-light) !important;
+}
+
+/* ── Table styling for dark theme ── */
+table {
+  border-color: var(--border);
+}
+
+th {
+  background: var(--bg-secondary) !important;
+  color: var(--foreground-muted) !important;
+  border-color: var(--border) !important;
+}
+
+td {
+  border-color: var(--border) !important;
+}
+
+tr:hover td {
+  background: var(--bg-hover) !important;
 }

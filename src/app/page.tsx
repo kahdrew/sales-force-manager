@@ -233,10 +233,10 @@ export default function DashboardPage() {
     return (
       <div>
         <div className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
             Dashboard
           </h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-zinc-400">
             Overview of your sales performance and pipeline
           </p>
         </div>
@@ -261,19 +261,19 @@ export default function DashboardPage() {
     return (
       <div>
         <div className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
             Dashboard
           </h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-zinc-400">
             Overview of your sales performance and pipeline
           </p>
         </div>
-        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-red-300 bg-white px-6 py-16 text-center">
+        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-red-500/30 bg-red-500/5 px-6 py-16 text-center">
           <AlertTriangle className="h-12 w-12 text-red-400" />
-          <h3 className="mt-4 text-lg font-semibold text-zinc-900">
+          <h3 className="mt-4 text-lg font-semibold text-zinc-100">
             Error loading dashboard
           </h3>
-          <p className="mt-2 max-w-md text-sm text-zinc-500">{error}</p>
+          <p className="mt-2 max-w-md text-sm text-zinc-400">{error}</p>
           <Button
             className="mt-4"
             onClick={() => {
@@ -298,10 +298,10 @@ export default function DashboardPage() {
     <div>
       {/* Page Header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
           Dashboard
         </h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-400">
           Overview of your sales performance and pipeline
         </p>
       </div>
@@ -347,9 +347,9 @@ export default function DashboardPage() {
       </div>
 
       {/* Pipeline Summary */}
-      <div className="mb-8 rounded-lg border border-zinc-200 bg-zinc-50 px-6 py-4">
-        <p className="text-sm text-zinc-700">
-          <span className="font-semibold text-zinc-900">
+      <div className="mb-8 rounded-lg border border-zinc-800 bg-zinc-900/50 px-6 py-4">
+        <p className="text-sm text-zinc-300">
+          <span className="font-semibold text-zinc-100">
             {metrics.openDealCount} deals
           </span>{" "}
           in pipeline
@@ -357,13 +357,13 @@ export default function DashboardPage() {
             <>
               {" "}
               across{" "}
-              <span className="font-semibold text-zinc-900">
+              <span className="font-semibold text-zinc-100">
                 {totalAccounts} accounts
               </span>
             </>
           )}
           {" · "}
-          <span className="font-semibold text-zinc-900">
+          <span className="font-semibold text-violet-400">
             {formatCurrency(metrics.totalPipelineValue)}
           </span>{" "}
           total value
@@ -407,15 +407,15 @@ export default function DashboardPage() {
                 <TableBody>
                   {opportunities.map((opp) => (
                     <TableRow key={opp._id}>
-                      <TableCell className="font-medium text-zinc-900">
+                      <TableCell className="font-medium text-zinc-100">
                         <Link
                           href={`/opportunities/${opp._id}`}
-                          className="hover:text-indigo-600 hover:underline"
+                          className="hover:text-violet-400 hover:underline"
                         >
                           {opp.name}
                         </Link>
                       </TableCell>
-                      <TableCell className="text-zinc-600">
+                      <TableCell className="text-zinc-400">
                         {getAccountName(opp.accountId)}
                       </TableCell>
                       <TableCell>
@@ -423,10 +423,10 @@ export default function DashboardPage() {
                           {opp.stage}
                         </Badge>
                       </TableCell>
-                      <TableCell className="font-mono text-zinc-700">
+                      <TableCell className="font-mono text-zinc-300">
                         {formatCurrency(opp.amount)}
                       </TableCell>
-                      <TableCell className="text-zinc-600">
+                      <TableCell className="text-zinc-400">
                         {new Date(opp.closeDate).toLocaleDateString()}
                       </TableCell>
                     </TableRow>
@@ -455,14 +455,14 @@ export default function DashboardPage() {
                     key={activity._id}
                     className="flex items-start gap-3"
                   >
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-100">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-800">
                       {getActivityIcon(activity.type)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm text-zinc-700 line-clamp-2">
+                      <p className="text-sm text-zinc-300 line-clamp-2">
                         {activity.description}
                       </p>
-                      <div className="mt-1 flex items-center gap-2 text-xs text-zinc-400">
+                      <div className="mt-1 flex items-center gap-2 text-xs text-zinc-500">
                         <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
                           {activity.type}
                         </Badge>
@@ -495,13 +495,13 @@ function MetricCard({ title, value, description, icon }: MetricCardProps) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium text-zinc-600">
+        <CardTitle className="text-sm font-medium text-zinc-400">
           {title}
         </CardTitle>
         {icon}
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold text-zinc-900">{value}</div>
+        <div className="text-2xl font-bold text-zinc-100">{value}</div>
         <p className="mt-1 text-xs text-zinc-500">{description}</p>
       </CardContent>
     </Card>

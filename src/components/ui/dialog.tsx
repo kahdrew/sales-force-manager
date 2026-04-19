@@ -27,7 +27,7 @@ function Dialog({ open, onOpenChange, children }: DialogProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-200"
+        className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-200"
         onClick={() => onOpenChange(false)}
         aria-hidden="true"
       />
@@ -52,7 +52,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
       <div
         ref={ref}
         className={cn(
-          "relative rounded-xl border border-zinc-200/60 bg-white p-6 shadow-xl",
+          "relative rounded-xl border border-zinc-800 bg-[#131316] p-6 shadow-2xl shadow-black/50",
           className
         )}
         {...props}
@@ -61,7 +61,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-4 top-4 rounded-md p-1 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:ring-offset-2"
+            className="absolute right-4 top-4 rounded-md p-1 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:ring-offset-2 focus:ring-offset-zinc-900"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -97,7 +97,7 @@ function DialogTitle({
   return (
     <h2
       className={cn(
-        "text-lg font-semibold leading-none tracking-tight text-zinc-900",
+        "text-lg font-semibold leading-none tracking-tight text-zinc-100",
         className
       )}
       {...props}
@@ -112,7 +112,7 @@ function DialogDescription({
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn("text-sm text-zinc-500", className)}
+      className={cn("text-sm text-zinc-400", className)}
       {...props}
     />
   );
